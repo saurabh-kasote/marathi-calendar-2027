@@ -1,141 +1,20 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-APP_DIR="android-app"
-PKG_PATH="com/marathicalendar/app2027"
-
-rm -rf "$APP_DIR"
-mkdir -p "$APP_DIR/app/src/main/java/$PKG_PATH"
-mkdir -p "$APP_DIR/app/src/main/res/layout"
-mkdir -p "$APP_DIR/app/src/main/res/values"
-mkdir -p "$APP_DIR/app/src/main/res/xml"
-mkdir -p "$APP_DIR/app/src/main/assets"
-
-for f in index.html manifest.json sw.js icon-192.svg icon-512.svg; do
-  if [ -f "$f" ]; then
-    cp "$f" "$APP_DIR/app/src/main/assets/"
-  fi
-done
-
-cat <<'EOF' > "$APP_DIR/settings.gradle"
-pluginManagement {
-  repositories {
-    google()
-    mavenCentral()
-    gradlePluginPortal()
-  }
-}
-dependencyResolutionManagement {
-  repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-  repositories {
-    google()
-    mavenCentral()
-  }
-}
-rootProject.name = "MarathiCalendar2027"
-include ":app"
-EOF
-
-cat <<'EOF' > "$APP_DIR/build.gradle"
-plugins {
-  id 'com.android.application' version '8.5.2' apply false
-}
-EOF
-
-cat <<'EOF' > "$APP_DIR/gradle.properties"
-org.gradle.jvmargs=-Xmx2048m
-android.useAndroidX=true
-EOF
-
-cat <<'EOF' > "$APP_DIR/app/build.gradle"
-plugins {
-  id 'com.android.application'
-}
-android {
-  namespace 'com.marathicalendar.app2027'
-  compileSdk 34
-  defaultConfig {
-    applicationId "com.marathicalendar.app2027"
-    minSdk 24
-    targetSdk 34
-    versionCode 1
-    versionName "1.0"
-  }
-  buildTypes {
-    release {
-      minifyEnabled false
-    }
-  }
-}
-configurations.all {
-  resolutionStrategy {
-    force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
-    force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
-    force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
-  }
-}
-dependencies {
-  implementation 'androidx.appcompat:appcompat:1.7.0'
-}
-EOF
-
-cat <<'EOF' > "$APP_DIR/app/src/main/res/xml/file_paths.xml"
-<?xml version="1.0" encoding="utf-8"?>
-<paths xmlns:android="http://schemas.android.com/apk/res/android">
-  <external-files-path name="pictures" path="Pictures/" />
-</paths>
-EOF
-
-cat <<'EOF' > "$APP_DIR/app/src/main/AndroidManifest.xml"
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <uses-permission android:name="android.permission.INTERNET" />
-  <uses-permission android:name="android.permission.CAMERA" />
-  <uses-feature android:name="android.hardware.camera" android:required="false" />
-  <application
-    android:label="Marathi Calendar 2027"
-    android:usesCleartextTraffic="true"
-    android:theme="@style/Theme.AppCompat.NoActionBar">
-    <activity
-      android:name=".MainActivity"
-      android:exported="true">
-      <intent-filter>
-        <action android:name="android.intent.action.MAIN" />
-        <category android:name="android.intent.category.LAUNCHER" />
-      </intent-filter>
-    </activity>
-    <provider
-      android:name="androidx.core.content.FileProvider"
-      android:authorities="${applicationId}.fileprovider"
-      android:exported="false"
-      android:grantUriPermissions="true">
-      <meta-data
-        android:name="android.support.FILE_PROVIDER_PATHS"
-        android:resource="@xml/file_paths" />
-    </provider>
-  </application>
-</manifest>
-EOF
-
-cat <<'EOF' > "$APP_DIR/app/src/main/res/layout/activity_main.xml"
-<?xml version="1.0" encoding="utf-8"?>
-<WebView xmlns:android="http://schemas.android.com/apk/res/android"
-  android:id="@+id/webview"
-  android:layout_width="match_parent"
-  android:layout_height="match_parent" />
-EOF
-
 cat <<'EOF' > "$APP_DIR/app/src/main/java/$PKG_PATH/MainActivity.java"
 package com.marathicalendar.app2027;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintJob;
+import android.print.PrintManager;
 import android.provider.MediaStore;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -160,6 +39,14 @@ public class MainActivity extends AppCompatActivity {
   private WebView webView;
   private ValueCallback<Uri[]> filePathCallback;
   private Uri cameraPhotoUri;
+  private PrintJob activePrintJob;
+
+  public class PrintBridge {
+    @JavascriptInterface
+    public void print() {
+      runOnUiThread(() -> createWebPrintJob(webView));
+    }
+  }
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
@@ -173,7 +60,18 @@ public class MainActivity extends AppCompatActivity {
     settings.setAllowFileAccess(true);
     settings.setMediaPlaybackRequiresUserGesture(false);
 
-    webView.setWebViewClient(new WebViewClient());
+    webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
+
+    webView.setWebViewClient(new WebViewClient() {
+      @Override
+      public void onPageFinished(WebView view, String url) {
+        super.onPageFinished(view, url);
+        view.evaluateJavascript(
+            "window.print = function() { if (window.AndroidPrint) { window.AndroidPrint.print(); } };",
+            null);
+      }
+    });
+
     webView.setWebChromeClient(new WebChromeClient() {
       @Override
       public boolean onShowFileChooser(
@@ -217,6 +115,19 @@ public class MainActivity extends AppCompatActivity {
 
     ensureRuntimePermissions();
     webView.loadUrl("file:///android_asset/index.html");
+  }
+
+  private void createWebPrintJob(WebView view) {
+    PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+    if (printManager == null || view == null) {
+      return;
+    }
+    String jobName = getString(R.string.app_name) + " Document";
+    PrintDocumentAdapter printAdapter = view.createPrintDocumentAdapter(jobName);
+    activePrintJob = printManager.print(
+        jobName,
+        printAdapter,
+        new PrintAttributes.Builder().build());
   }
 
   private void ensureRuntimePermissions() {
