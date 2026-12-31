@@ -79,6 +79,13 @@ dependencies {
 }
 EOF
 
+cat <<'EOF' > "$APP_DIR/app/src/main/res/values/strings.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Marathi Calendar 2027</string>
+</resources>
+EOF
+
 cat <<'EOF' > "$APP_DIR/app/src/main/res/xml/file_paths.xml"
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
@@ -93,7 +100,7 @@ cat <<'EOF' > "$APP_DIR/app/src/main/AndroidManifest.xml"
   <uses-permission android:name="android.permission.CAMERA" />
   <uses-feature android:name="android.hardware.camera" android:required="false" />
   <application
-    android:label="Marathi Calendar 2027"
+    android:label="@string/app_name"
     android:usesCleartextTraffic="true"
     android:theme="@style/Theme.AppCompat.NoActionBar">
     <activity
