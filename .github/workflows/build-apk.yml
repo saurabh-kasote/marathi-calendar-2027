@@ -1,0 +1,31 @@
+name: Build Android APK
+​on:
+workflow_dispatch: # Lets you run it manually from the Actions tab on your phone
+​jobs:
+build-apk:
+runs-on: ubuntu-latest
+​steps:
+- name: Checkout repository
+uses: actions/checkout@v4
+​- name: Set up Java 17
+uses: actions/setup-java@v4
+with:
+distribution: 'temurin'
+java-version: '17'
+​- name: Set up Node.js
+uses: actions/setup-node@v4
+with:
+node-version: '20'
+​- name: Install Bubblewrap CLI
+run: npm install -g @bubblewrap/cli
+​- name: Generate Android TWA project from live manifest
+run: |
+yes "" | bubblewrap init --manifest="https://saurabh-kasote.github.io/marathi-calendar-2027/manifest.json" || true
+​- name: Build APK
+run: |
+yes "" | bubblewrap build --skipPwaValidation
+​- name: Upload APK artifact
+uses: actions/upload-artifact@v4
+with:
+name: marathi-calendar-2027-apk
+path: "/*.apk"
