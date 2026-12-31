@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#881337"/>
+      <stop offset="55%" stop-color="#BE123C"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="40" fill="url(#bg)"/>
+  <rect x="24" y="34" width="144" height="134" rx="22" fill="#ffffff"/>
+  <rect x="24" y="34" width="144" height="44" rx="22" fill="#9f1239"/>
+  <rect x="24" y="56" width="144" height="22" fill="#9f1239"/>
+  <text x="96" y="134" text-anchor="middle" font-family="sans-serif" font-size="68" font-weight="800" fill="#0A194E">२७</text>
+</svg>

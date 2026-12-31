@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="yes" name="mobile-web-app-capable" />
+  <meta content="yes" name="apple-mobile-web-app-capable" />
+  <meta content="#881337" name="theme-color" />
+  <meta content="मराठी दिनदर्शिका २०२७" name="apple-mobile-web-app-title" />
+  <title>मराठी दिनदर्शिका २०२७ | Marathi Calendar 2027 - Panchang, Tithi, Ekadashi &amp; Holidays</title>
+  <meta content="मराठी दिनदर्शिका २०२७ (Marathi Calendar 2027) - संपूर्ण २०२७ चे महाराष्ट्र अमांत पंचांग, कोल्हापूर सूर्योदय तिथी, एकादशी, संकष्ट चतुर्थी, श्रावण, गणेशोत्सव, अमावस्या, पौर्णिमा आणि ऑफिस सुट्ट्यांची सोपी ऑनलाईन दिनदर्शिका." name="description" />
+  <link href="./manifest.json" rel="manifest" />
+  <link href="./icon-192.svg" rel="apple-touch-icon" />
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@700;800&amp;display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0A194E;
+      --holiday-red: #D90429;
+      --border-soft: #E2E8F0;
+      --border-holiday: #FECACA;
+      --tithi-color: #475569;
+      --ekadashi-amber: #B45309;
+      --sankashti-maroon: #9D174D;
+      --festival-teal: #0F766E;
+
+      /* Exact 7 Weekday Rail Colors */
+      --sun: #D90429;
+      --mon: #1D4ED8;
+      --tue: #BE185D;
+      --wed: #047857;
+      --thu: #B45309;
+      --fri: #6D28D9;
+      --sat: #3730A3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Mangal", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--navy);
+      min-height: 100vh;
+      padding: 0 12px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-wrapper { max-width: 1080px; margin: 0 auto; }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(241, 245, 249, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 10px 0 8px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 4px 14px rgba(10, 25, 78, 0.08);
+    }
+
+    .toolbar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .btn, .month-select {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, color 0.15s ease;
+    }
+
+    .btn:hover, .month-select:hover { background: #eff6ff; border-color: #93c5fd; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .btn-primary:hover { background: #172554; border-color: #172554; }
+    .btn-lang { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .btn-lang:hover { background: #ffe4e6; border-color: #fda4af; }
+
+    .month-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 1px 4px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .month-pills::-webkit-scrollbar { display: none; }
+
+    .month-pill {
+      flex: 0 0 auto;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .month-pill:hover { background: #eff6ff; border-color: #93c5fd; }
+    .month-pill.active {
+      background: linear-gradient(120deg, #881337 0%, #BE123C 45%, #4F46E5 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgba(190, 18, 60, 0.28);
+    }
+
+    .months-container { display: flex; flex-direction: column; gap: 28px; margin-top: 10px; }
+
+    .calendar-sheet {
+      background: var(--surface);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 12px 32px rgba(10, 25, 78, 0.09);
+      scroll-margin-top: 124px;
+    }
+
+    .calendar-header {
+      background: linear-gradient(120deg, #881337 0%, #BE123C 38%, #6D28D9 75%, #312E81 100%);
+      color: #ffffff;
+      padding: 20px 22px;
+      text-align: center;
+      display: block;
+      visibility: visible;
+    }
+
+    .header-month {
+      font-size: clamp(26px, 4.2vw, 40px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      display: block;
+    }
+
+    .header-subtitle {
+      margin-top: 6px;
+      font-size: clamp(12.5px, 1.8vw, 15.5px);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
+      letter-spacing: 0.01em;
+    }
+
+    .pdf-nav { display: none; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 10px; }
+    .pdf-nav a {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .pdf-nav a.current { background: #ffffff; color: #881337; border-color: #ffffff; }
+
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #f8fafc; padding: 8px; }
+
+    table.cal-table {
+      width: 100%;
+      min-width: 600px;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 5px;
+      background: transparent;
+    }
+    table.cal-table tr { height: 112px; }
+
+    th.weekday-rail {
+      width: 82px;
+      min-width: 82px;
+      max-width: 82px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      text-align: center;
+      vertical-align: middle;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(10, 25, 78, 0.14);
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+    th.weekday-rail .wd-sub {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 3px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    th.wd-0 { background-color: var(--sun); }
+    th.wd-1 { background-color: var(--mon); }
+    th.wd-2 { background-color: var(--tue); }
+    th.wd-3 { background-color: var(--wed); }
+    th.wd-4 { background-color: var(--thu); }
+    th.wd-5 { background-color: var(--fri); }
+    th.wd-6 { background-color: var(--sat); }
+
+    td.date-cell {
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(10, 25, 78, 0.05);
+      padding: 0;
+      position: relative;
+      height: auto;
+      vertical-align: middle;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+    td.date-cell.is-holiday:not(.empty) { border-color: var(--border-holiday); }
+    td.date-cell.is-holiday:hover:not(.empty) { border-color: #fca5a5; }
+    td.date-cell.is-shravan:not(.empty) { background-color: #ECF8EC; border-color: #BBF7D0; }
+    td.date-cell.is-shravan:hover:not(.empty) { border-color: #86EFAC; }
+    td.date-cell.is-ganapati:not(.empty) { background-color: #FFF2E2; border-color: #FDBA74; }
+    td.date-cell.is-ganapati:hover:not(.empty) { border-color: #FB923C; }
+    td.date-cell.is-purnima:not(.empty) { background-color: #FFF0F6; border-color: #F9A8D4; }
+    td.date-cell.is-purnima:hover:not(.empty) { border-color: #F472B6; }
+    td.date-cell.is-amavasya:not(.empty) { background-color: #EBF4FF; border-color: #93C5FD; }
+    td.date-cell.is-amavasya:hover:not(.empty) { border-color: #60A5FA; }
+    td.date-cell.is-today:not(.empty) {
+      background-color: #DCFCE7 !important;
+      border: 2.5px solid #16A34A !important;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.22);
+    }
+    td.date-cell.is-today .date-num { color: #15803D !important; }
+
+    .today-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 5px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #15803D;
+      background: #BBF7D0;
+      border: 1px solid #86EFAC;
+      border-radius: 4px;
+      padding: 0 4px;
+      line-height: 1.25;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .note-dot {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2563EB;
+      box-shadow: 0 0 0 1.5px #ffffff;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    td.date-cell.empty {
+      background-color: rgba(248, 250, 252, 0.7);
+      border: 1px dashed #e2e8f0;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .cell-inner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      height: 100%;
+      min-height: 112px;
+      overflow: hidden;
+      border-radius: 9px;
+    }
+
+    .fest-icon {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .fest-icon svg { width: 100%; height: 100%; display: block; }
+
+    .tithi-tag {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      max-width: calc(100% - 34px);
+      text-align: right;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--tithi-color);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .sm-only-tithi { display: none; }
+    .lg-only-tithi { display: inline; }
+    .date-num {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+      font-size: clamp(3.3rem, 6.2vw, 5.2rem);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--navy);
+      letter-spacing: -0.025em;
+      z-index: 1;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    td.date-cell.is-holiday .date-num { color: var(--holiday-red); }
+
+    .events-list {
+      position: absolute;
+      bottom: 5px;
+      right: 8px;
+      left: 8px;
+      text-align: right;
+      font-size: 0.74rem;
+      line-height: 1.22;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .event-line { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .event-line.holiday-text { color: var(--holiday-red); }
+    .event-line.ekadashi { color: var(--ekadashi-amber); }
+    .event-line.sankashti { color: var(--sankashti-maroon); }
+    .event-line.festival { color: var(--festival-teal); }
+
+    .month-credit {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 8px 14px 10px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1.5;
+    }
+    .month-credit a { color: #0A194E; font-weight: 700; text-decoration: none; }
+    .month-credit a:hover { text-decoration: underline; }
+    .month-credit .credit-ig { color: #be185d; }
+
+    .print-summary-sheet {
+      display: block;
+      background: var(--surface);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 12px 32px rgba(10, 25, 78, 0.09);
+    }
+    .ps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; padding: 14px 16px; }
+    .ps-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #f8fafc;
+    }
+    .ps-lw-section { padding: 10px 16px 16px; border-top: 1px dashed #cbd5e1; }
+    .ps-lw-title { font-size: 14px; font-weight: 800; color: #065f46; margin-bottom: 8px; }
+    .ps-lw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 7px; }
+    .ps-lw-item {
+      padding: 7px 10px;
+      border: 1px solid #a7f3d0;
+      background: #ecfdf5;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #065f46;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 25, 78, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 22px 48px rgba(10, 25, 78, 0.28);
+      border: 1px solid var(--border-soft);
+      animation: modalFade 0.16s ease-out;
+    }
+    @keyframes modalFade {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head {
+      flex-shrink: 0;
+      background: linear-gradient(120deg, #0A194E 0%, #1D4ED8 100%);
+      color: #ffffff;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head.holiday-head { background: linear-gradient(120deg, #881337 0%, #D90429 100%); }
+    .modal-title { font-size: 20px; font-weight: 800; }
+
+    .modal-hero-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 6px;
+    }
+    .modal-hero-icon svg { width: 100%; height: 100%; display: block; }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #ffffff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.32); }
+
+    .modal-body {
+      padding: 16px 18px 20px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+    }
+
+    .modal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13.5px;
+      gap: 12px;
+    }
+    .modal-row:last-child { border-bottom: none; }
+    .modal-label { color: #64748b; font-weight: 600; flex-shrink: 0; }
+    .modal-value { color: var(--navy); font-weight: 700; text-align: right; }
+
+    .modal-events-block { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
+    .modal-event-item { font-size: 13.5px; font-weight: 700; padding: 4px 0; }
+    .modal-event-item.holiday-text { color: var(--holiday-red); }
+    .modal-event-item.ekadashi { color: var(--ekadashi-amber); }
+    .modal-event-item.sankashti { color: var(--sankashti-maroon); }
+    .modal-event-item.festival { color: var(--festival-teal); }
+
+    /* Dark Mode */
+    body.dark-mode {
+      --bg-page: #0f172a;
+      --surface: #1e293b;
+      --navy: #f1f5f9;
+      --border-soft: #334155;
+      --tithi-color: #cbd5e1;
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
+    body.dark-mode .sticky-header { background: rgba(15, 23, 42, 0.92); }
+    body.dark-mode .toolbar,
+    body.dark-mode .calendar-sheet,
+    body.dark-mode .print-summary-sheet,
+    body.dark-mode .modal-card {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    body.dark-mode .btn,
+    body.dark-mode .month-pill {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+    body.dark-mode .btn:hover,
+    body.dark-mode .month-pill:hover {
+      background: #334155;
+      border-color: #64748b;
+    }
+    body.dark-mode .btn-primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    body.dark-mode .table-scroll { background: #0f172a; }
+    body.dark-mode td.date-cell:not(.empty) { background-color: #1e293b; border-color: #334155; }
+    body.dark-mode td.date-cell.empty { background-color: rgba(15, 23, 42, 0.45); border-color: #334155; }
+    body.dark-mode td.date-cell.is-holiday .date-num { color: #fb7185; }
+    body.dark-mode td.date-cell.is-shravan:not(.empty) { background-color: #064e3b; border-color: #059669; }
+    body.dark-mode td.date-cell.is-ganapati:not(.empty) { background-color: #431407; border-color: #ea580c; }
+    body.dark-mode td.date-cell.is-purnima:not(.empty) { background-color: #500724; border-color: #db2777; }
+    body.dark-mode td.date-cell.is-amavasya:not(.empty) { background-color: #172554; border-color: #3b82f6; }
+    body.dark-mode .month-credit { background: #0f172a; border-top-color: #334155; color: #94a3b8; }
+    body.dark-mode .month-credit a { color: #93c5fd; }
+    body.dark-mode .month-credit .credit-ig { color: #f472b6; }
+    body.dark-mode .ps-item { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+    body.dark-mode .ps-lw-section { border-top-color: #334155; }
+    body.dark-mode .ps-lw-title { color: #6ee7b7; }
+    body.dark-mode .ps-lw-item { background: #064e3b; border-color: #059669; color: #d1fae5; }
+    body.dark-mode .modal-row { border-bottom-color: #334155; }
+    body.dark-mode .modal-label { color: #94a3b8; }
+    body.dark-mode .modal-value { color: #f1f5f9; }
+    body.dark-mode input,
+    body.dark-mode textarea,
+    body.dark-mode select {
+      background: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #475569 !important;
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 640px) {
+      body { padding: 0 6px 32px; }
+      .toolbar { padding: 7px 8px; gap: 6px; }
+      .toolbar-top { gap: 4px; }
+      .toolbar-group { gap: 4px; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+      .toolbar-group::-webkit-scrollbar { display: none; }
+      .btn, .month-select { font-size: 11px; padding: 5px 8px; white-space: nowrap; flex-shrink: 0; }
+      .calendar-sheet { scroll-margin-top: 138px; }
+      .calendar-header { padding: 12px 14px !important; display: block !important; visibility: visible !important; }
+      .header-month { font-size: 24px !important; color: #ffffff !important; display: block !important; }
+      .pdf-nav { gap: 3px; margin-top: 8px; }
+      .pdf-nav a { font-size: 10px; padding: 2px 6px; }
+      .table-scroll { padding: 3px; overflow-x: hidden; }
+      table.cal-table { min-width: 100%; width: 100%; border-spacing: 2px; }
+      table.cal-table tr { height: auto; }
+      th.weekday-rail { width: 34px; min-width: 34px; max-width: 34px; font-size: 10px; border-radius: 6px; padding: 2px 1px; }
+      th.weekday-rail .wd-sub { font-size: 7px; margin-top: 1px; }
+      td.date-cell { border-radius: 6px; border-width: 1px; }
+      td.date-cell, .cell-inner { height: auto; min-height: 0; aspect-ratio: auto; }
+      .cell-inner { min-height: 76px; padding: 3px; }
+      .fest-icon { width: 16px; height: 16px; top: 15px; left: 3px; opacity: 0.92; z-index: 3; }
+      .date-num { top: 56%; font-size: 1.55rem; }
+      .tithi-tag { top: 3px; right: 3px; left: 3px; max-width: none; justify-content: flex-end; font-size: 0.54rem; line-height: 1.1; }
+      .events-list { bottom: 2px; left: 3px; right: 3px; font-size: 0.54rem; line-height: 1.1; }
+      .sm-only-tithi { display: none; }
+      .lg-only-tithi { display: inline; font-size: 0.48rem; letter-spacing: -0.02em; }
+      .month-credit { padding: 6px 8px 8px; font-size: 10.5px; }
+      .month-credit .credit-ig { font-size: 10px; }
+    }
+
+    /* Clean Per-Month Portrait Print CSS */
+    @page { size: portrait; margin: 6mm; }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body, body.dark-mode { background: #ffffff !important; color: #0A194E !important; padding: 0 !important; }
+      .sticky-header, .modal-backdrop { display: none !important; }
+      .pdf-nav { display: flex !important; }
+      .months-container { gap: 0 !important; margin-top: 0 !important; }
+      .calendar-sheet {
+        display: block !important;
+        height: auto !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        border-radius: 10px !important;
+        background: #ffffff !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .calendar-header { padding: 12px 14px !important; }
+      .header-month { font-size: 24px !important; }
+      .header-subtitle { margin-top: 2px !important; font-size: 11px !important; }
+      .pdf-nav { margin-top: 6px !important; gap: 3px !important; }
+      .pdf-nav a { font-size: 9px !important; padding: 2px 6px !important; }
+      .calendar-sheet:last-child { page-break-after: auto !important; break-after: auto !important; }
+      .table-scroll { display: block !important; overflow: visible !important; padding: 6px !important; background: #ffffff !important; }
+      table.cal-table { display: table !important; min-width: 100% !important; width: 100% !important; height: auto !important; border-spacing: 3px !important; }
+      table.cal-table tr { height: 31mm !important; }
+      td.date-cell, .cell-inner { height: 31mm !important; min-height: 0 !important; aspect-ratio: auto !important; }
+      td.date-cell:not(.empty) { background: #ffffff !important; }
+      .month-credit { padding: 4px 8px 5px !important; font-size: 9px !important; line-height: 1.3 !important; background: #f8fafc !important; }
+      .month-credit .credit-ig { font-size: 8.5px !important; }
+      .tithi-tag { font-size: 0.62rem !important; max-width: calc(100% - 28px) !important; right: 4px !important; top: 4px !important; }
+      .fest-icon { width: 30px !important; height: 30px !important; top: 3px !important; left: 3px !important; }
+      td.date-cell { box-shadow: none !important; }
+      .print-summary-sheet {
+        display: block !important;
+        page-break-before: always !important;
+        break-before: page !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+      }
+      .ps-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important; padding: 10px 14px !important; }
+      .ps-item { display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 6px !important; padding: 4px 8px !important; border: 1px solid #e2e8f0 !important; border-radius: 6px !important; font-size: 9.5px !important; background: #f8fafc !important; color: #0A194E !important; }
+      .ps-lw-section { padding: 6px 14px 12px !important; border-top: 1px dashed #cbd5e1 !important; }
+      .ps-lw-title { font-size: 11px !important; font-weight: 800 !important; color: #065f46 !important; margin-bottom: 6px !important; }
+      .ps-lw-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 5px !important; }
+      .ps-lw-item { padding: 4px 8px !important; border: 1px solid #a7f3d0 !important; background: #ecfdf5 !important; border-radius: 6px !important; font-size: 9.5px !important; font-weight: 700 !important; color: #065f46 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Sticky Top Navigation Bar -->
+    <div class="sticky-header">
+      <nav aria-label="Calendar Controls" class="toolbar">
+        <div class="toolbar-top" style="justify-content:center;">
+          <div class="toolbar-group">
+            <button aria-label="Search" class="btn" id="searchBtn" title="शोध / Search" type="button">🔍</button>
+            <button class="btn" id="officeHolidaysBtn" type="button">🏢 सुट्ट्या</button>
+            <button class="btn" id="longWeekendBtn" style="background:#ecfdf5; border-color:#6ee7b7; color:#065f46;" type="button">🏖️ लाँग वीकेंड</button>
+            <button class="btn btn-lang" id="langBtn" type="button">EN</button>
+            <button aria-label="Toggle Dark Mode" class="btn" id="darkModeBtn" title="Dark Mode" type="button">🌙</button>
+            <button aria-label="Install App" class="btn" id="installAppBtn" style="background:#f0fdf4; border-color:#86efac; color:#166534;" title="अ‍ॅप इंस्टॉल करा / Install App" type="button">📲</button>
+            <button class="btn btn-primary" id="printBtn" type="button">प्रिंट / PDF</button>
+          </div>
+        </div>
+        <div aria-label="Quick Jump to Month" class="month-pills" id="monthPills"></div>
+      </nav>
+    </div>
+
+    <!-- All 12 Months Stacked Vertically -->
+    <main aria-label="Marathi Calendar 2027" class="months-container" id="monthsContainer"></main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div aria-labelledby="searchModalTitle" aria-modal="true" class="modal-backdrop" id="searchModalBackdrop" role="dialog">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head" style="background:linear-gradient(120deg, #1e3a8a 0%, #4f46e5 100%);">
+        <h2 class="modal-title" id="searchModalTitle">🔍 शोध (Search)</h2>
+        <button aria-label="Close" class="modal-close" id="searchModalClose" type="button">&#215;</button>
+      </div>
+      <div class="modal-body">
+        <input id="searchInput" placeholder="उदा. एकादशी, संकष्ट, दिवाळी, सुट्टी..." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:13.5px; margin-bottom:10px;" type="search" />
+        <div id="searchChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;"></div>
+        <div id="searchResults" style="max-height:55vh; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install App (PWA) Prompt Modal -->
+  <div aria-labelledby="installModalTitle" aria-modal="true" class="modal-backdrop" id="installModalBackdrop" role="dialog">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head" style="background:linear-gradient(120deg, #065f46 0%, #059669 100%);">
+        <h2 class="modal-title" id="installModalTitle">📲 अ‍ॅप इंस्टॉल करा (Install App)</h2>
+        <button aria-label="Close" class="modal-close" id="installModalClose" type="button">&#215;</button>
+      </div>
+      <div class="modal-body" id="installModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Office Holidays Manager Modal -->
+  <div aria-labelledby="officeModalTitle" aria-modal="true" class="modal-backdrop" id="officeModalBackdrop" role="dialog">
+    <div class="modal-card">
+      <div class="modal-head holiday-head">
+        <h2 class="modal-title" id="officeModalTitle">ऑफिस सुट्ट्या</h2>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button aria-label="Save" class="modal-close" id="ohTopSaveBtn" style="background:#059669; display:inline-flex; align-items:center; justify-content:center; padding:0;" title="जतन करा / Save" type="button">
+            <svg fill="none" height="17" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
+          </button>
+          <button aria-label="Close" class="modal-close" id="officeModalClose" type="button">&#215;</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <label style="display:flex; align-items:center; gap:8px; padding:9px 10px; margin-bottom:12px; background:#fefce8; border:1px solid #fde047; border-radius:8px; cursor:pointer; font-size:13px; font-weight:700; color:#854d0e;">
+          <input id="ohGovtCheckbox" style="width:16px; height:16px; accent-color:#ca8a04; cursor:pointer;" type="checkbox" />
+          <span id="ohGovtLabel">🏛️ महाराष्ट्र शासकीय सुट्ट्या २०२७ दाखवा</span>
+        </label>
+        <div style="border:1px solid #e2e8f0; background:#f8fafc; border-radius:10px; padding:10px; margin-bottom:14px;">
+          <div id="ohWeeklyOffLabel" style="font-size:12.5px; font-weight:800; color:#0A194E; margin-bottom:6px;">📅 साप्ताहिक सुट्ट्या (Weekly Off)</div>
+          <div id="ohWeeklyChips" style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;"></div>
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; border-top:1px dashed #cbd5e1; padding-top:8px;">
+            <select id="ohRuleNth" style="padding:5px 6px; border:1px solid #cbd5e1; border-radius:6px; font-family:inherit; font-size:12px; font-weight:700; color:#0A194E; background:#fff;">
+              <option value="1">1st / १ला</option>
+              <option value="2">2nd / २रा</option>
+              <option value="3">3rd / ३रा</option>
+              <option value="4">4th / ४था</option>
+              <option value="5">5th / ५वा</option>
+            </select>
+            <select id="ohRuleDow" style="padding:5px 6px; border:1px solid #cbd5e1; border-radius:6px; font-family:inherit; font-size:12px; font-weight:700; color:#0A194E; background:#fff;"></select>
+            <button class="btn" id="ohAddRuleBtn" style="padding:5px 10px; font-size:12px; background:#eff6ff; border-color:#93c5fd; color:#1d4ed8;" type="button">+ नियम जोडा</button>
+          </div>
+          <div id="ohRulesList" style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;"></div>
+        </div>
+        <form id="officeHolidayForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+          <label for="ohDateInput" id="ohDateLabel" style="font-size:12.5px; font-weight:700; color:#475569;">तारीख निवडा (२०२७)</label>
+          <input id="ohDateInput" max="2027-12-31" min="2027-01-01" required="required" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:13.5px;" type="date" />
+          <label for="ohNameInput" id="ohNameLabel" style="font-size:12.5px; font-weight:700; color:#475569;">सुट्टीचे नाव (ऐच्छिक)</label>
+          <input id="ohNameInput" placeholder="उदा. ऑफिस स्थापना दिन (ऐच्छिक)" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:13.5px;" type="text" />
+          <button class="btn btn-primary" id="ohAddBtn" style="margin-top:4px; width:100%;" type="submit">+ सुट्टी जोडा</button>
+        </form>
+        <div style="border-top:1px dashed #cbd5e1; padding-top:12px; margin-bottom:14px;">
+          <label for="ohBulkInput" id="ohBulkLabel" style="display:block; font-size:12.5px; font-weight:700; color:#475569; margin-bottom:6px;">किंवा यादी पेस्ट करा (Excel / मजकूर)</label>
+          <textarea id="ohBulkInput" placeholder="उदा. 1 jan New Year&#10;24 feb Office Event&#10;15 Aug Independence Day" rows="4" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:12.5px; resize:vertical;"></textarea>
+          <button class="btn" id="ohBulkBtn" style="margin-top:6px; width:100%; background:#eff6ff; border-color:#93c5fd;" type="button">📥 यादीतून सर्व सुट्ट्या जोडा</button>
+          <div id="ohBulkMsg" style="font-size:12px; font-weight:700; color:#047857; margin-top:6px; min-height:16px;"></div>
+        </div>
+        <div id="ohList" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+        <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+          <button class="btn" id="ohExportIcsBtn" style="flex:1; min-width:140px; background:#f0f9ff; border-color:#7dd3fc; color:#0369a1;" type="button">📅 .ics डाउनलोड करा</button>
+          <button class="btn" id="ohImportIcsBtn" style="flex:1; min-width:140px; background:#f5f3ff; border-color:#c4b5fd; color:#6d28d9;" type="button">📤 .ics इम्पोर्ट करा</button>
+          <input accept=".ics,text/calendar" id="ohImportIcsInput" style="display:none;" type="file" />
+          <button class="btn" id="ohImportImgBtn" style="flex:1 1 100%; background:#fff7ed; border-color:#fdba74; color:#c2410c;" type="button">📷 इमेज / फोटोमधून सुट्ट्या जोडा (OCR)</button>
+          <input accept="image/*" id="ohImportImgInput" style="display:none;" type="file" />
+          <button class="btn" id="ohBackupJsonBtn" style="flex:1; min-width:140px; background:#ecfdf5; border-color:#6ee7b7; color:#065f46;" type="button">💾 बॅकअप (JSON)</button>
+          <button class="btn" id="ohRestoreJsonBtn" style="flex:1; min-width:140px; background:#eff6ff; border-color:#93c5fd; color:#1d4ed8;" type="button">♻️ रिस्टोअर (JSON)</button>
+          <input accept=".json,application/json" id="ohRestoreJsonInput" style="display:none;" type="file" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; padding:10px 14px; background:#f8fafc; border-top:1px solid #cbd5e1; flex-shrink:0;">
+        <button class="btn" id="ohCancelBtn" style="flex:1;" type="button">रद्द करा</button>
+        <button class="btn btn-primary" id="ohSaveBtn" style="flex:1.4; background:#059669; border-color:#059669;" type="button">💾 जतन करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Date Detail Modal -->
+  <div aria-labelledby="modalTitle" aria-modal="true" class="modal-backdrop" id="modalBackdrop" role="dialog">
+    <div class="modal-card">
+      <div class="modal-head" id="modalHead">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <button aria-label="Close" class="modal-close" id="modalClose" type="button">&#215;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Long Weekend Planner Modal -->
+  <div aria-labelledby="lwModalTitle" aria-modal="true" class="modal-backdrop" id="lwModalBackdrop" role="dialog">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-head" style="background:linear-gradient(120deg, #065f46 0%, #059669 100%);">
+        <h2 class="modal-title" id="lwModalTitle">🏖️ लाँग वीकेंड प्लॅन २०२७</h2>
+        <button aria-label="Close" class="modal-close" id="lwModalClose" type="button">&#215;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; padding:8px 10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; flex-wrap:wrap;">
+          <span id="lwLeaveLabel" style="font-size:12.5px; font-weight:700; color:#334155;">कमाल रजा (Leave) निवडा:</span>
+          <div id="lwLeaveBtns" style="display:flex; gap:4px;">
+            <button class="btn lw-leave-pill" data-leaves="0" style="padding:4px 10px; font-size:12px;" type="button">0</button>
+            <button class="btn lw-leave-pill" data-leaves="1" style="padding:4px 10px; font-size:12px;" type="button">1</button>
+            <button class="btn lw-leave-pill" data-leaves="2" style="padding:4px 10px; font-size:12px; background:#065f46; color:#fff; border-color:#065f46;" type="button">2</button>
+            <button class="btn lw-leave-pill" data-leaves="3" style="padding:4px 10px; font-size:12px;" type="button">3</button>
+          </div>
+        </div>
+        <div id="lwList" style="max-height:60vh; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      const YEAR = 2027;
+      const MR_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+      const toMr = (n) => String(n).replace(/\d/g, (d) => MR_DIGITS[d]);
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const makeKey = (m, d) => `${YEAR}-${pad2(m + 1)}-${pad2(d)}`;
+      const NOW = new Date();
+      const TODAY_KEY = NOW.getFullYear() === YEAR ? makeKey(NOW.getMonth(), NOW.getDate()) : null;
+      const INITIAL_MONTH = NOW.getFullYear() === YEAR ? NOW.getMonth() : 0;
+
+      const state = { activeMonth: INITIAL_MONTH, lang: "mr" };
+
+      const WEEKDAYS = [
+        { mr: "रवि", en: "Sun", fullMr: "रविवार", fullEn: "Sunday", cls: "wd-0" },
+        { mr: "सोम", en: "Mon", fullMr: "सोमवार", fullEn: "Monday", cls: "wd-1" },
+        { mr: "मंगळ", en: "Tue", fullMr: "मंगळवार", fullEn: "Tuesday", cls: "wd-2" },
+        { mr: "बुध", en: "Wed", fullMr: "बुधवार", fullEn: "Wednesday", cls: "wd-3" },
+        { mr: "गुरु", en: "Thu", fullMr: "गुरुवार", fullEn: "Thursday", cls: "wd-4" },
+        { mr: "शुक्र", en: "Fri", fullMr: "शुक्रवार", fullEn: "Friday", cls: "wd-5" },
+        { mr: "शनि", en: "Sat", fullMr: "शनिवार", fullEn: "Saturday", cls: "wd-6" }
+      ];
+
+      const MONTHS = [
+        { mr: "जानेवारी", shortMr: "जाने", en: "January", shortEn: "Jan", lunarMr: "मार्गशीर्ष / पौष", lunarEn: "Margashirsha / Pausha", shakaMr: "शालिवाहन शके १९४८", shakaEn: "Shalivahan Shaka 1948" },
+        { mr: "फेब्रुवारी", shortMr: "फेब्रु", en: "February", shortEn: "Feb", lunarMr: "पौष / माघ", lunarEn: "Pausha / Magha", shakaMr: "शालिवाहन शके १९४८", shakaEn: "Shalivahan Shaka 1948" },
+        { mr: "मार्च", shortMr: "मार्च", en: "March", shortEn: "Mar", lunarMr: "माघ / फाल्गुन", lunarEn: "Magha / Phalguna", shakaMr: "शालिवाहन शके १९४८", shakaEn: "Shalivahan Shaka 1948" },
+        { mr: "एप्रिल", shortMr: "एप्रि", en: "April", shortEn: "Apr", lunarMr: "फाल्गुन / चैत्र", lunarEn: "Phalguna / Chaitra", shakaMr: "शके १९४८ → शके १९४९ • प्लवंग नाम संवत्सर", shakaEn: "Shaka 1948 → Shaka 1949 • Plavanga Samvatsara" },
+        { mr: "मे", shortMr: "मे", en: "May", shortEn: "May", lunarMr: "चैत्र / वैशाख", lunarEn: "Chaitra / Vaishakha", shakaMr: "शालिवाहन शके १९४९ • प्लवंग नाम संवत्सर", shakaEn: "Shalivahan Shaka 1949 • Plavanga Samvatsara" },
+        { mr: "जून", shortMr: "जून", en: "June", shortEn: "Jun", lunarMr: "वैशाख / ज्येष्ठ", lunarEn: "Vaishakha / Jyeshtha", shakaMr: "शालिवाहन शके १९४९ • प्लवंग नाम संवत्सर", shakaEn: "Shalivahan Shaka 1949 • Plavanga Samvatsara" },
+        { mr: "जुलै", shortMr: "जुलै", en: "July", shortEn: "Jul", lunarMr: "ज्येष्ठ / आषाढ / श्रावण", lunarEn: "Jyeshtha / Ashadha / Shravana", shakaMr: "शालिवाहन शके १९४९ • प्लवंग नाम संवत्सर", shakaEn: "Shalivahan Shaka 1949 • Plavanga Samvatsara" },
+        { mr: "ऑगस्ट", shortMr: "ऑग", en: "August", shortEn: "Aug", lunarMr: "श्रावण", lunarEn: "Shravana", shakaMr: "शालिवाहन शके १९४९ • प्लवंग नाम संवत्सर", shakaEn: "Shalivahan Shaka 1949 • Plavanga Samvatsara" },
+        { mr: "सप्टेंबर", shortMr: "सप्टें", en: "September", shortEn: "Sep", lunarMr: "भाद्रपद", lunarEn: "Bhadrapada", shakaMr: "शालिवाहन शके १९४९ • प्लवंग नाम संवत्सर", shakaEn: "Shalivahan Shaka 1949 • Plavanga Samvatsara" },
+        { mr: "ऑक्टोबर", shortMr: "ऑक्टो", en: "October", shortEn: "Oct", lunarMr: "आश्विन / कार्तिक", lunarEn: "Ashwin / Kartik", shakaMr: "शालिवाहन शके १९४९ • प्लवंग नाम संवत्सर", shakaEn: "Shalivahan Shaka 1949 • Plavanga Samvatsara" },
+        { mr: "नोव्हेंबर", shortMr: "नोव्हें", en: "November", shortEn: "Nov", lunarMr: "कार्तिक / मार्गशीर्ष", lunarEn: "Kartik / Margashirsha", shakaMr: "शालिवाहन शके १९४९ • प्लवंग नाम संवत्सर", shakaEn: "Shalivahan Shaka 1949 • Plavanga Samvatsara" },
+        { mr: "डिसेंबर", shortMr: "डिसें", en: "December", shortEn: "Dec", lunarMr: "मार्गशीर्ष / पौष", lunarEn: "Margashirsha / Pausha", shakaMr: "शालिवाहन शके १९४९ • प्लवंग नाम संवत्सर", shakaEn: "Shalivahan Shaka 1949 • Plavanga Samvatsara" }
+      ];
+
+      const PUBLIC_HOLIDAYS = {};
+      const GOVT_HOLIDAYS_2027 = {
+        "2027-01-26": { mr: "प्रजासत्ताक दिन", en: "Republic Day" },
+        "2027-02-19": { mr: "छत्रपती शिवाजी महाराज जयंती", en: "Chhatrapati Shivaji Maharaj Jayanti" },
+        "2027-03-06": { mr: "महाशिवरात्री", en: "Maha Shivratri" },
+        "2027-03-10": { mr: "रमजान ईद (ईद-उल-फित्र)", en: "Ramzan Id (Id-ul-Fitr)" },
+        "2027-03-22": { mr: "होळी (धुलिवंदन)", en: "Holi (Second Day / Dhulivandan)" },
+        "2027-03-26": { mr: "गुड फ्रायडे", en: "Good Friday" },
+        "2027-04-07": { mr: "गुढीपाडवा", en: "Gudi Padwa" },
+        "2027-04-14": { mr: "डॉ. बाबासाहेब आंबेडकर जयंती", en: "Dr. Babasaheb Ambedkar Jayanti" },
+        "2027-04-15": { mr: "श्रीराम नवमी", en: "Ram Navami" },
+        "2027-04-19": { mr: "महावीर जन्म कल्याणक", en: "Mahavir Janma Kalyanak" },
+        "2027-05-01": { mr: "महाराष्ट्र दिन", en: "Maharashtra Day" },
+        "2027-05-17": { mr: "बकरी ईद (ईद-उल-जुहा)", en: "Bakri Id (Id-ul-Zuha)" },
+        "2027-05-20": { mr: "बुद्ध पौर्णिमा", en: "Buddha Purnima" },
+        "2027-06-16": { mr: "मोहरम", en: "Muharram" },
+        "2027-08-15": { mr: "स्वातंत्र्य दिन / पतेती / ईद-ए-मिलाद", en: "Independence Day / Parsi New Year / Id-e-Milad" },
+        "2027-09-04": { mr: "गणेश चतुर्थी", en: "Ganesh Chaturthi" },
+        "2027-10-02": { mr: "महात्मा गांधी जयंती", en: "Mahatma Gandhi Jayanti" },
+        "2027-10-09": { mr: "दसरा (विजयादशमी)", en: "Dasara (Vijaya Dashami)" },
+        "2027-10-29": { mr: "दिवाळी अमावस्या (लक्ष्मीपूजन)", en: "Diwali Amavasya (Lakshmi Pujan)" },
+        "2027-10-30": { mr: "दिवाळी (बलिप्रतिपदा / पाडवा)", en: "Diwali (Balipratipada / Padwa)" },
+        "2027-11-14": { mr: "गुरुनानक जयंती", en: "Guru Nanak Jayanti" },
+        "2027-12-25": { mr: "नाताळ (ख्रिसमस)", en: "Christmas" }
+      };
+
+      const GOVT_STORAGE_KEY = "marathi_cal_2027_use_govt_holidays";
+      let useGovtHolidays = false;
+      try { useGovtHolidays = localStorage.getItem(GOVT_STORAGE_KEY) === "true"; } catch (e) { useGovtHolidays = false; }
+      function saveGovtToggle() { try { localStorage.setItem(GOVT_STORAGE_KEY, String(useGovtHolidays)); } catch (e) {} }
+
+      const STORAGE_KEY = "marathi_cal_2027_office_holidays";
+      let CUSTOM_HOLIDAYS = {};
+      try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) CUSTOM_HOLIDAYS = JSON.parse(saved) || {}; } catch (e) { CUSTOM_HOLIDAYS = {}; }
+      function saveCustomHolidays() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(CUSTOM_HOLIDAYS)); } catch (e) {} }
+
+      const NOTES_STORAGE_KEY = "marathi_cal_2027_notes";
+      let USER_NOTES = {};
+      try { const savedNotes = localStorage.getItem(NOTES_STORAGE_KEY); if (savedNotes) USER_NOTES = JSON.parse(savedNotes) || {}; } catch (e) { USER_NOTES = {}; }
+      function saveUserNotes() { try { localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(USER_NOTES)); } catch (e) {} }
+      function getNotesForDate(key) {
+        const val = USER_NOTES[key];
+        if (!val) return [];
+        return Array.isArray(val) ? val : [String(val)];
+      }
+      function setNotesForDate(key, list) {
+        if (list.length > 0) USER_NOTES[key] = list;
+        else delete USER_NOTES[key];
+        saveUserNotes();
+      }
+
+      const WEEKLY_OFF_KEY = "marathi_cal_2027_weekly_off";
+      let weeklyOffDays = [0, 6];
+      try {
+        const savedWo = localStorage.getItem(WEEKLY_OFF_KEY);
+        if (savedWo) {
+          const parsed = JSON.parse(savedWo);
+          if (Array.isArray(parsed)) weeklyOffDays = parsed;
+        }
+      } catch (e) { weeklyOffDays = [0, 6]; }
+      function saveWeeklyOffDays() { try { localStorage.setItem(WEEKLY_OFF_KEY, JSON.stringify(weeklyOffDays)); } catch (e) {} }
+
+      const NTH_RULES_KEY = "marathi_cal_2027_nth_off_rules";
+      let nthOffRules = [];
+      try {
+        const savedRules = localStorage.getItem(NTH_RULES_KEY);
+        if (savedRules) {
+          const parsed = JSON.parse(savedRules);
+          if (Array.isArray(parsed)) nthOffRules = parsed;
+        }
+      } catch (e) { nthOffRules = []; }
+      function saveNthOffRules() { try { localStorage.setItem(NTH_RULES_KEY, JSON.stringify(nthOffRules)); } catch (e) {} }
+
+      const DARK_MODE_KEY = "marathi_cal_2027_dark_mode";
+      let isDarkMode = false;
+      try { isDarkMode = localStorage.getItem(DARK_MODE_KEY) === "true"; } catch (e) { isDarkMode = false; }
+      function applyDarkMode() {
+        document.body.classList.toggle("dark-mode", isDarkMode);
+        const btn = document.getElementById("darkModeBtn");
+        if (btn) btn.textContent = isDarkMode ? "☀️" : "🌙";
+      }
+
+      function isWeeklyOffDate(dayNum, dow) {
+        if (weeklyOffDays.includes(dow)) return true;
+        const nthOfMonth = Math.ceil(dayNum / 7);
+        return nthOffRules.some((r) => r.nth === nthOfMonth && r.dow === dow);
+      }
+
+      function isAnyHolidayKey(key) {
+        return Object.prototype.hasOwnProperty.call(PUBLIC_HOLIDAYS, key)
+          || Object.prototype.hasOwnProperty.call(CUSTOM_HOLIDAYS, key)
+          || (useGovtHolidays && Object.prototype.hasOwnProperty.call(GOVT_HOLIDAYS_2027, key));
+      }
+
+      const EVENTS = {
+        "2027-01-01": [{ type: "festival", mr: "नूतन वर्ष प्रारंभ", en: "New Year's Day" }],
+        "2027-01-03": [{ type: "ekadashi", mr: "सफला एकादशी", en: "Saphala Ekadashi" }],
+        "2027-01-14": [{ type: "festival", mr: "भोगी / लोहरी", en: "Bhogi / Lohri" }],
+        "2027-01-15": [{ type: "festival", mr: "मकर संक्रांती", en: "Makar Sankranti" }],
+        "2027-01-19": [{ type: "ekadashi", mr: "पुत्रदा एकादशी", en: "Putrada Ekadashi" }],
+        "2027-01-25": [{ type: "sankashti", mr: "संकष्ट चतुर्थी", en: "Sankashti Chaturthi" }],
+        "2027-01-26": [{ type: "festival", mr: "प्रजासत्ताक दिन", en: "Republic Day" }],
+        "2027-02-02": [{ type: "ekadashi", mr: "षट्तिला एकादशी", en: "Shattila Ekadashi" }],
+        "2027-02-06": [{ type: "festival", mr: "मौनी अमावस्या", en: "Mauni Amavasya" }],
+        "2027-02-10": [{ type: "festival", mr: "गणेश जयंती", en: "Ganesh Jayanti" }],
+        "2027-02-11": [{ type: "festival", mr: "वसंत पंचमी", en: "Vasant Panchami" }],
+        "2027-02-13": [{ type: "festival", mr: "रथसप्तमी", en: "Ratha Saptami" }],
+        "2027-02-17": [{ type: "ekadashi", mr: "जया एकादशी", en: "Jaya Ekadashi" }],
+        "2027-02-19": [{ type: "festival", mr: "शिवजयंती", en: "Shivaji Jayanti" }],
+        "2027-02-24": [{ type: "sankashti", mr: "संकष्ट चतुर्थी", en: "Sankashti Chaturthi" }],
+        "2027-03-04": [{ type: "ekadashi", mr: "विजया एकादशी", en: "Vijaya Ekadashi" }],
+        "2027-03-06": [{ type: "festival", mr: "महाशिवरात्री", en: "Maha Shivaratri" }],
+        "2027-03-10": [{ type: "festival", mr: "रमजान ईद", en: "Ramzan / Eid-ul-Fitr" }],
+        "2027-03-18": [{ type: "ekadashi", mr: "आमलकी एकादशी", en: "Amalaki Ekadashi" }],
+        "2027-03-21": [{ type: "festival", mr: "होळी / होलिका दहन", en: "Holika Dahan" }],
+        "2027-03-22": [{ type: "festival", mr: "होळी / धुलिवंदन", en: "Holi / Dhulivandan" }],
+        "2027-03-25": [{ type: "sankashti", mr: "संकष्ट चतुर्थी", en: "Sankashti Chaturthi" }],
+        "2027-03-26": [{ type: "festival", mr: "गुड फ्रायडे", en: "Good Friday" }],
+        "2027-03-27": [{ type: "festival", mr: "रंगपंचमी", en: "Ranga Panchami" }],
+        "2027-04-02": [{ type: "ekadashi", mr: "पापमोचनी एकादशी", en: "Papamochani Ekadashi" }],
+        "2027-04-07": [{ type: "festival", mr: "गुढीपाडवा", en: "Gudi Padwa / Ugadi" }],
+        "2027-04-09": [{ type: "festival", mr: "चैत्रगौर", en: "Chaitra Gauri" }],
+        "2027-04-15": [{ type: "festival", mr: "श्रीराम नवमी", en: "Ram Navami" }],
+        "2027-04-17": [{ type: "ekadashi", mr: "कामदा एकादशी", en: "Kamada Ekadashi" }],
+        "2027-04-20": [{ type: "festival", mr: "हनुमान जयंती", en: "Hanuman Jayanti" }],
+        "2027-04-24": [{ type: "sankashti", mr: "संकष्ट चतुर्थी", en: "Sankashti Chaturthi" }],
+        "2027-05-01": [{ type: "festival", mr: "महाराष्ट्र दिन", en: "Maharashtra Day" }],
+        "2027-05-02": [{ type: "ekadashi", mr: "वरुथिनी एकादशी", en: "Varuthini Ekadashi" }],
+        "2027-05-09": [{ type: "festival", mr: "अक्षय्य तृतीया", en: "Akshaya Tritiya" }],
+        "2027-05-16": [{ type: "ekadashi", mr: "मोहिनी एकादशी", en: "Mohini Ekadashi" }],
+        "2027-05-20": [{ type: "festival", mr: "बुद्ध पौर्णिमा", en: "Buddha Purnima" }],
+        "2027-05-23": [{ type: "sankashti", mr: "संकष्ट चतुर्थी", en: "Sankashti Chaturthi" }],
+        "2027-06-01": [{ type: "ekadashi", mr: "अपरा एकादशी", en: "Apara Ekadashi" }],
+        "2027-06-04": [{ type: "festival", mr: "शनि जयंती", en: "Shani Jayanti" }],
+        "2027-06-13": [{ type: "festival", mr: "गंगा दशहरा", en: "Ganga Dussehra" }],
+        "2027-06-14": [{ type: "ekadashi", mr: "निर्जला एकादशी", en: "Nirjala Ekadashi" }],
+        "2027-06-18": [{ type: "festival", mr: "वटपौर्णिमा", en: "Vat Purnima" }],
+        "2027-06-22": [{ type: "sankashti", mr: "अंगारक संकष्ट", en: "Angaraki Sankashti" }],
+        "2027-06-30": [{ type: "ekadashi", mr: "योगिनी एकादशी", en: "Yogini Ekadashi" }],
+        "2027-07-05": [{ type: "festival", mr: "जगन्नाथ रथयात्रा", en: "Rath Yatra" }],
+        "2027-07-14": [{ type: "ekadashi", mr: "आषाढी एकादशी", en: "Ashadhi Ekadashi" }],
+        "2027-07-18": [{ type: "festival", mr: "गुरुपौर्णिमा", en: "Guru Purnima" }],
+        "2027-07-22": [{ type: "sankashti", mr: "संकष्ट चतुर्थी", en: "Sankashti Chaturthi" }],
+        "2027-07-29": [{ type: "ekadashi", mr: "कामिका एकादशी", en: "Kamika Ekadashi" }],
+        "2027-08-02": [{ type: "festival", mr: "दीप अमावस्या", en: "Deep Amavasya" }],
+        "2027-08-03": [{ type: "festival", mr: "श्रावण प्रारंभ", en: "Shravan Begins" }],
+        "2027-08-06": [{ type: "festival", mr: "नागपंचमी", en: "Nag Panchami" }],
+        "2027-08-12": [{ type: "ekadashi", mr: "पुत्रदा एकादशी", en: "Putrada Ekadashi" }],
+        "2027-08-15": [{ type: "festival", mr: "स्वातंत्र्य दिन", en: "Independence Day" }],
+        "2027-08-16": [{ type: "festival", mr: "नारळी पौर्णिमा", en: "Narali Purnima" }],
+        "2027-08-17": [{ type: "festival", mr: "रक्षाबंधन", en: "Raksha Bandhan" }],
+        "2027-08-20": [{ type: "sankashti", mr: "संकष्ट चतुर्थी", en: "Sankashti Chaturthi" }],
+        "2027-08-24": [{ type: "festival", mr: "श्रीकृष्ण जन्माष्टमी", en: "Krishna Janmashtami" }],
+        "2027-08-25": [{ type: "festival", mr: "गोपाळकाला / दहीहंडी", en: "Gopalkala / Dahi Handi" }],
+        "2027-08-28": [{ type: "ekadashi", mr: "अजा एकादशी", en: "Aja Ekadashi" }],
+        "2027-09-01": [{ type: "festival", mr: "श्रावण अमावस्या", en: "Shravan Amavasya" }],
+        "2027-09-03": [{ type: "festival", mr: "हरतालिका", en: "Hartalika" }],
+        "2027-09-04": [{ type: "festival", mr: "गणेश चतुर्थी", en: "Ganesh Chaturthi" }],
+        "2027-09-07": [{ type: "festival", mr: "गौरी आवाहन", en: "Gauri Avahana" }],
+        "2027-09-08": [{ type: "festival", mr: "गौरी पूजन", en: "Gauri Pujan" }],
+        "2027-09-09": [{ type: "festival", mr: "गौरी विसर्जन", en: "Gauri Visarjan" }],
+        "2027-09-11": [{ type: "ekadashi", mr: "परिवर्तिनी एकादशी", en: "Parsva Ekadashi" }],
+        "2027-09-14": [{ type: "festival", mr: "अनंत चतुर्दशी", en: "Anant Chaturdashi" }],
+        "2027-09-19": [{ type: "sankashti", mr: "संकष्ट चतुर्थी", en: "Sankashti Chaturthi" }],
+        "2027-09-26": [{ type: "ekadashi", mr: "इंदिरा एकादशी", en: "Indira Ekadashi" }],
+        "2027-09-29": [{ type: "festival", mr: "सर्वपित्री अमावस्या", en: "Sarvapitri Amavasya" }],
+        "2027-09-30": [{ type: "festival", mr: "घटस्थापना / नवरात्र", en: "Navratri Begins" }],
+        "2027-10-02": [{ type: "festival", mr: "गांधी जयंती", en: "Gandhi Jayanti" }],
+        "2027-10-07": [{ type: "festival", mr: "दुर्गाष्टमी", en: "Durgashtami" }],
+        "2027-10-09": [{ type: "festival", mr: "दसरा", en: "Dussehra" }],
+        "2027-10-11": [{ type: "ekadashi", mr: "पाशांकुशा एकादशी", en: "Pashankusha Ekadashi" }],
+        "2027-10-14": [{ type: "festival", mr: "कोजागिरी पौर्णिमा", en: "Kojagiri Purnima" }],
+        "2027-10-25": [{ type: "ekadashi", mr: "रमा एकादशी", en: "Rama Ekadashi" }],
+        "2027-10-27": [{ type: "festival", mr: "धनत्रयोदशी", en: "Dhanteras" }],
+        "2027-10-28": [{ type: "festival", mr: "नरक चतुर्दशी", en: "Narak Chaturdashi" }],
+        "2027-10-29": [{ type: "festival", mr: "दिवाळी / लक्ष्मीपूजन", en: "Diwali / Deepavali" }],
+        "2027-10-30": [{ type: "festival", mr: "दिवाळी पाडवा", en: "Diwali Padwa" }],
+        "2027-10-31": [{ type: "festival", mr: "भाऊबीज", en: "Bhau Beej" }],
+        "2027-11-10": [{ type: "ekadashi", mr: "कार्तिकी एकादशी", en: "Kartiki Ekadashi" }],
+        "2027-11-11": [{ type: "festival", mr: "तुळशी विवाह", en: "Tulsi Vivah" }],
+        "2027-11-13": [{ type: "festival", mr: "देव दिवाळी", en: "Dev Diwali" }],
+        "2027-11-14": [{ type: "festival", mr: "गुरुनानक जयंती", en: "Guru Nanak Jayanti" }],
+        "2027-11-24": [{ type: "ekadashi", mr: "उत्पत्ती एकादशी", en: "Utpanna Ekadashi" }],
+        "2027-12-09": [{ type: "ekadashi", mr: "मोक्षदा एकादशी", en: "Mokshada Ekadashi" }],
+        "2027-12-13": [{ type: "festival", mr: "दत्त जयंती", en: "Datta Jayanti" }],
+        "2027-12-23": [{ type: "ekadashi", mr: "सफला एकादशी", en: "Saphala Ekadashi" }],
+        "2027-12-25": [{ type: "festival", mr: "नाताळ", en: "Christmas" }]
+      };
+
+      const SANKASHTI_CHANDRODAY = {
+        "2027-01-25": { mumbai: "09:18 PM", pune: "09:14 PM", kolhapur: "09:15 PM", bengaluru: "09:00 PM", hyderabad: "08:56 PM", delhi: "08:52 PM" },
+        "2027-02-24": { mumbai: "09:45 PM", pune: "09:41 PM", kolhapur: "09:42 PM", bengaluru: "09:27 PM", hyderabad: "09:22 PM", delhi: "09:20 PM" },
+        "2027-03-25": { mumbai: "09:15 PM", pune: "09:11 PM", kolhapur: "09:12 PM", bengaluru: "08:58 PM", hyderabad: "08:53 PM", delhi: "08:51 PM" },
+        "2027-04-24": { mumbai: "09:42 PM", pune: "09:38 PM", kolhapur: "09:39 PM", bengaluru: "09:25 PM", hyderabad: "09:20 PM", delhi: "09:18 PM" },
+        "2027-05-23": { mumbai: "09:20 PM", pune: "09:16 PM", kolhapur: "09:17 PM", bengaluru: "09:03 PM", hyderabad: "08:58 PM", delhi: "08:57 PM" },
+        "2027-06-22": { mumbai: "09:50 PM", pune: "09:46 PM", kolhapur: "09:47 PM", bengaluru: "09:32 PM", hyderabad: "09:27 PM", delhi: "09:28 PM" },
+        "2027-07-22": { mumbai: "09:38 PM", pune: "09:34 PM", kolhapur: "09:35 PM", bengaluru: "09:20 PM", hyderabad: "09:15 PM", delhi: "09:16 PM" },
+        "2027-08-20": { mumbai: "08:52 PM", pune: "08:48 PM", kolhapur: "08:49 PM", bengaluru: "08:35 PM", hyderabad: "08:30 PM", delhi: "08:30 PM" },
+        "2027-09-19": { mumbai: "08:45 PM", pune: "08:41 PM", kolhapur: "08:42 PM", bengaluru: "08:28 PM", hyderabad: "08:23 PM", delhi: "08:22 PM" }
+      };
+
+      const FESTIVAL_SVGS = {
+        ganapati: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="24" cy="41.5" rx="14" ry="3.5" fill="#EC4899" fill-opacity="0.28"/><path d="M11 40.5C13 37.5 17 37.5 19 40.5C21 37 27 37 29 40.5C31 37.5 35 37.5 37 40.5C34 43 14 43 11 40.5Z" fill="#DB2777"/><path d="M18.5 11.5L24 2.5L29.5 11.5Z" fill="#EAB308" stroke="#B45309" stroke-width="0.9"/><rect x="17.5" y="10.2" width="13" height="2.6" rx="1.2" fill="#F59E0B"/><circle cx="24" cy="7.8" r="1.3" fill="#DC2626"/><ellipse cx="14.2" cy="17.5" rx="5.2" ry="6" fill="#F97316"/><ellipse cx="33.8" cy="17.5" rx="5.2" ry="6" fill="#F97316"/><ellipse cx="14.5" cy="17.5" rx="3" ry="3.8" fill="#FDBA74"/><ellipse cx="33.5" cy="17.5" rx="3" ry="3.8" fill="#FDBA74"/><path d="M15 24.5C11.5 26 9.5 29.5 10.5 33.5C11 35 13 35.2 14.2 34L17 31" stroke="#F97316" stroke-width="3.6" stroke-linecap="round"/><path d="M33 24.5C36.5 26 38.5 29.5 37.5 33.5C37 35 35 35.2 33.8 34L31 31" stroke="#F97316" stroke-width="3.6" stroke-linecap="round"/><path d="M34.2 31.2C34.2 29.2 36.2 27.2 36.2 27.2C36.2 27.2 38.2 29.2 38.2 31.2C38.2 32.3 37.3 33 36.2 33C35.1 33 34.2 32.3 34.2 31.2Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="0.7"/><path d="M13 35.5C13 31 18 28.5 24 28.5C30 28.5 35 31 35 35.5C35 39.2 30.5 40.5 24 40.5C17.5 40.5 13 39.2 13 35.5Z" fill="#DC2626"/><path d="M16.5 37.5C20 35 28 35 31.5 37.5" stroke="#FACC15" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="24" cy="30.5" rx="7.6" ry="6.2" fill="#FB923C"/><path d="M18.5 24.5C21 28.5 24.5 31.5 29.5 33.5" stroke="#FEF9C3" stroke-width="1.2" stroke-linecap="round"/><circle cx="24" cy="17.5" r="7.2" fill="#FB923C"/><path d="M22.2 14L24 15.8L25.8 14" stroke="#DC2626" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21.3" cy="17.2" r="1" fill="#0F172A"/><circle cx="26.7" cy="17.2" r="1" fill="#0F172A"/><path d="M20.6 21.4L19.2 23.2" stroke="#FEF9C3" stroke-width="1.4" stroke-linecap="round"/><path d="M22.6 19.5C22.6 23.5 22.8 27.2 26.8 27.8C28.8 28.1 29.6 26.7 28.8 25.4C28.2 24.5 26.4 25.2 25.9 23.2C25.5 21.4 25.6 19.5 25.6 19.5" fill="#EA580C"/></svg>`,
+        vitthal: `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="13" y="40.5" width="22" height="5" rx="1.2" fill="#B45309" stroke="#78350F" stroke-width="0.8"/><line x1="13" y1="43" x2="35" y2="43" stroke="#92400E" stroke-width="0.6"/><circle cx="24" cy="14.5" r="8.5" fill="#FEF08A" fill-opacity="0.45"/><path d="M20 11L21.2 3.5C22.5 2 25.5 2 26.8 3.5L28 11Z" fill="#1E293B"/><path d="M21 5.5H27M20.5 8.5H27.5" stroke="#F59E0B" stroke-width="1.1"/><ellipse cx="24" cy="11.2" rx="4.8" ry="1.5" fill="#F59E0B"/><path d="M27.2 4.5C29.5 2.5 31.8 3.5 30.8 5.8C30 7.2 28.2 6.8 27.2 4.5Z" fill="#0D9488"/><circle cx="29.6" cy="4.6" r="1" fill="#1D4ED8"/><circle cx="24" cy="15" r="4.5" fill="#334155"/><path d="M24 12.2V14.4" stroke="#FEF9C3" stroke-width="1.2" stroke-linecap="round"/><circle cx="19" cy="15.8" r="1.2" fill="#FACC15"/><circle cx="29" cy="15.8" r="1.2" fill="#FACC15"/><path d="M19.5 20.5L13.5 24.5L17.5 29" stroke="#334155" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M28.5 20.5L34.5 24.5L30.5 29" stroke="#334155" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.2 19.5H28.8L27.8 29.5H20.2L19.2 19.5Z" fill="#334155"/><path d="M20.5 20C20.5 25.5 24 27.8 24 27.8C24 27.8 27.5 25.5 27.5 20" stroke="#F59E0B" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="24" cy="23.5" r="1.1" fill="#FEF08A"/><path d="M19.5 29H28.5L30.5 40.5H25.2L24 34.5L22.8 40.5H17.5L19.5 29Z" fill="#FACC15" stroke="#CA8A04" stroke-width="0.7"/><line x1="24" y1="29" x2="24" y2="34.5" stroke="#DC2626" stroke-width="1.2"/><ellipse cx="20.5" cy="40.5" rx="2.1" ry="1" fill="#334155"/><ellipse cx="27.5" cy="40.5" rx="2.1" ry="1" fill="#334155"/></svg>`,
+        gudi: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><line x1="16" y1="6" x2="10" y2="29" stroke="#92400E" stroke-width="2.2" stroke-linecap="round"/><path d="M16 9C19 9 23 11 24 18L15 20L13 11Z" fill="#EC4899"/><path d="M16 12C18.5 12 21.5 13.5 22 17.5L15.5 18.5Z" fill="#FACC15"/><circle cx="16.5" cy="6.5" r="3.2" fill="#F59E0B" stroke="#B45309" stroke-width="0.8"/><path d="M12 8C13 6.5 14 6.5 15 8" stroke="#16A34A" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+        diya: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 4C16 4 21 10 21 14C21 16.8 18.8 19 16 19C13.2 19 11 16.8 11 14C11 10 16 4 16 4Z" fill="#F59E0B"/><path d="M16 8.5C16 8.5 18.5 12 18.5 14.2C18.5 15.6 17.4 16.7 16 16.7C14.6 16.7 13.5 15.6 13.5 14.2C13.5 12 16 8.5 16 8.5Z" fill="#FEF08A"/><path d="M5 18C5 23.5 10 27 16 27C22 27 27 23.5 27 18C22 20 10 20 5 18Z" fill="#B45309"/><ellipse cx="16" cy="18" rx="11" ry="2.2" fill="#D97706"/></svg>`,
+        kite: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 3L27 13L16 23L5 13L16 3Z" fill="#EF4444"/><path d="M16 3L27 13H16V3Z" fill="#F59E0B"/><path d="M16 23L5 13H16V23Z" fill="#3B82F6"/><path d="M16 23L27 13H16V23Z" fill="#10B981"/><line x1="16" y1="3" x2="16" y2="23" stroke="#FEF9C3" stroke-width="0.9"/><path d="M5 13C11 9.5 21 9.5 27 13" stroke="#FEF9C3" stroke-width="0.9"/><path d="M16 23L13 28.5H19L16 23Z" fill="#EC4899"/></svg>`,
+        flag: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><line x1="7" y1="4" x2="7" y2="28" stroke="#475569" stroke-width="2" stroke-linecap="round"/><rect x="8" y="6" width="19" height="4.5" fill="#FF9933"/><rect x="8" y="10.5" width="19" height="4.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.4"/><rect x="8" y="15" width="19" height="4.5" fill="#138808"/><circle cx="17.5" cy="12.75" r="1.8" stroke="#000080" stroke-width="0.7" fill="none"/><circle cx="17.5" cy="12.75" r="0.5" fill="#000080"/></svg>`,
+        tulsi: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 27V12" stroke="#15803D" stroke-width="2" stroke-linecap="round"/><path d="M16 14C16 14 9 13 8 7C13 7 16 14 16 14Z" fill="#22C55E"/><path d="M16 14C16 14 23 13 24 7C19 7 16 14 16 14Z" fill="#16A34A"/><path d="M16 21C16 21 10 20 9 15C13.5 15 16 21 16 21Z" fill="#16A34A"/><path d="M16 21C16 21 22 20 23 15C18.5 15 16 21 16 21Z" fill="#22C55E"/><circle cx="16" cy="6" r="2.2" fill="#D97706"/></svg>`,
+        trident: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><line x1="16" y1="5" x2="16" y2="28" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"/><path d="M9 9C9 14.5 12 16 16 16C20 16 23 14.5 23 9" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M16 3L14 6.5H18L16 3Z" fill="#D97706"/><path d="M9 7L7.5 10H10.5L9 7Z" fill="#D97706"/><path d="M23 7L21.5 10H24.5L23 7Z" fill="#D97706"/><rect x="12" y="19" width="8" height="4" rx="1" fill="#92400E"/></svg>`,
+        holi: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="14" r="6" fill="#EC4899" fill-opacity="0.85"/><circle cx="20" cy="13" r="5.5" fill="#FACC15" fill-opacity="0.9"/><circle cx="16" cy="20" r="6" fill="#3B82F6" fill-opacity="0.85"/><circle cx="22" cy="22" r="3" fill="#22C55E"/><circle cx="8" cy="22" r="2.2" fill="#A855F7"/></svg>`,
+        flute: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 5C16 6 12 11 11 18C16 17 22 13 24 8C23 6.5 22 5.5 21 5Z" fill="#10B981"/><ellipse cx="18.5" cy="10.5" rx="3" ry="4" transform="rotate(28 18.5 10.5)" fill="#1D4ED8"/><circle cx="18.5" cy="10.5" r="1.4" fill="#0F172A"/><line x1="5" y1="26" x2="27" y2="17" stroke="#B45309" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="23.1" r="0.8" fill="#FEF9C3"/><circle cx="15" cy="21.9" r="0.8" fill="#FEF9C3"/><circle cx="18" cy="20.7" r="0.8" fill="#FEF9C3"/></svg>`,
+        kalash: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 5C14 8 13.5 10 16 12C18.5 10 18 8 16 5Z" fill="#92400E"/><path d="M11 11L13.5 13M21 11L18.5 13" stroke="#16A34A" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="20" r="7.5" fill="#DC2626"/><ellipse cx="16" cy="13.5" rx="4.5" ry="1.6" fill="#F59E0B"/><path d="M12.5 20H19.5M16 16.5V23.5" stroke="#FEF08A" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+        crescent: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21.5 21.5A9 9 0 1 1 15 6.2A7 7 0 1 0 21.5 21.5Z" fill="#10B981"/><path d="M22 8L22.9 10.2L25.2 10.4L23.4 12L23.9 14.3L22 13L20.1 14.3L20.6 12L18.8 10.4L21.1 10.2L22 8Z" fill="#F59E0B"/></svg>`,
+        cross: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="14" y="4" width="4" height="24" rx="1" fill="#7F1D1D"/><rect x="7" y="10" width="18" height="4" rx="1" fill="#7F1D1D"/></svg>`,
+        tree: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="14" y="23" width="4" height="5" fill="#78350F"/><path d="M16 10L25 23H7L16 10Z" fill="#15803D"/><path d="M16 5L22.5 15H9.5L16 5Z" fill="#16A34A"/><circle cx="16" cy="4.5" r="2" fill="#FACC15"/><circle cx="13" cy="18" r="1.2" fill="#EF4444"/><circle cx="19" cy="19.5" r="1.2" fill="#FACC15"/><circle cx="16" cy="13" r="1.1" fill="#EF4444"/></svg>`,
+        rakhi: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><line x1="2" y1="16" x2="30" y2="16" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="16" r="6.5" fill="#F59E0B"/><circle cx="16" cy="16" r="4.2" fill="#BE123C"/><circle cx="16" cy="16" r="1.8" fill="#FEF08A"/><circle cx="7.5" cy="16" r="1.6" fill="#F59E0B"/><circle cx="24.5" cy="16" r="1.6" fill="#F59E0B"/></svg>`,
+        vat: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 28V16" stroke="#78350F" stroke-width="3" stroke-linecap="round"/><path d="M11 19V25M21 19V25" stroke="#92400E" stroke-width="1.2" stroke-linecap="round"/><circle cx="11" cy="14" r="5" fill="#16A34A"/><circle cx="21" cy="14" r="5" fill="#15803D"/><circle cx="16" cy="10" r="6" fill="#22C55E"/></svg>`,
+        bow: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5C22 10 22 22 12 27" stroke="#92400E" stroke-width="2.2" stroke-linecap="round" fill="none"/><line x1="12" y1="5" x2="12" y2="27" stroke="#64748B" stroke-width="0.9"/><line x1="6" y1="16" x2="25" y2="16" stroke="#D97706" stroke-width="2" stroke-linecap="round"/><path d="M27 16L23 13.5V18.5L27 16Z" fill="#B45309"/></svg>`
+      };
+
+      function getFestivalIconKey(dayEvents) {
+        for (const ev of dayEvents) {
+          const text = `${ev.en} ${ev.mr}`.toLowerCase();
+          if (ev.type === "sankashti" || text.includes("ganesh") || (text.includes("chaturdashi") && text.includes("anant")) || text.includes("गणेश") || text.includes("अनंत चतुर्दशी")) return "ganapati";
+          if (ev.type === "ekadashi" || text.includes("एकादशी")) return "vitthal";
+          if (text.includes("gudi") || text.includes("गुढी")) return "gudi";
+          if (text.includes("diwali") || text.includes("deep") || text.includes("narak") || text.includes("dhanteras") || text.includes("दिवाळी") || text.includes("धनत्रयोदशी") || text.includes("नरक चतुर्दशी") || text.includes("दीप")) return "diya";
+          if (text.includes("sankranti") || text.includes("bhogi") || text.includes("संक्रांती") || text.includes("भोगी")) return "kite";
+          if (text.includes("republic") || text.includes("independence") || text.includes("maharashtra") || text.includes("प्रजासत्ताक") || text.includes("स्वातंत्र्य") || text.includes("महाराष्ट्र")) return "flag";
+          if (text.includes("tulsi") || text.includes("तुळशी")) return "tulsi";
+          if (text.includes("shivaratri") || text.includes("महाशिवरात्री")) return "trident";
+          if (text.includes("holi") || text.includes("ranga") || text.includes("होळी") || text.includes("रंगपंचमी")) return "holi";
+          if (text.includes("janmashtami") || text.includes("जन्माष्टमी")) return "flute";
+          if (text.includes("navratri") || text.includes("ghatasthapana") || text.includes("घटस्थापना") || text.includes("नवरात्र")) return "kalash";
+          if (text.includes("eid") || text.includes("ramzan") || text.includes("रमजान")) return "crescent";
+          if (text.includes("good friday") || text.includes("गुड फ्रायडे")) return "cross";
+          if (text.includes("christmas") || text.includes("नाताळ")) return "tree";
+          if (text.includes("raksha") || text.includes("रक्षाबंधन")) return "rakhi";
+          if (text.includes("vat purnima") || text.includes("वटपौर्णिमा")) return "vat";
+          if (text.includes("ram navami") || text.includes("dussehra") || text.includes("राम नवमी") || text.includes("दसरा")) return "bow";
+        }
+        return null;
+      }
+
+      function isShravanDate(key) { return key >= "2027-08-03" && key <= "2027-09-01"; }
+      function isGanapatiDate(key, dayEvents) {
+        if (key === "2027-02-10") return true;
+        if (key >= "2027-09-04" && key <= "2027-09-14") return true;
+        return dayEvents.some((ev) => ev.type === "sankashti");
+      }
+
+      const LUNAR_MONTH_RANGES = [
+        { start: "2027-01-01", end: "2027-01-07", mr: "मार्गशीर्ष", en: "Margashirsha" },
+        { start: "2027-01-08", end: "2027-02-06", mr: "पौष", en: "Pausha" },
+        { start: "2027-02-07", end: "2027-03-08", mr: "माघ", en: "Magha" },
+        { start: "2027-03-09", end: "2027-04-06", mr: "फाल्गुन", en: "Phalguna" },
+        { start: "2027-04-07", end: "2027-05-06", mr: "चैत्र", en: "Chaitra" },
+        { start: "2027-05-07", end: "2027-06-04", mr: "वैशाख", en: "Vaishakha" },
+        { start: "2027-06-05", end: "2027-07-04", mr: "ज्येष्ठ", en: "Jyeshtha" },
+        { start: "2027-07-05", end: "2027-08-02", mr: "आषाढ", en: "Ashadha" },
+        { start: "2027-08-03", end: "2027-09-01", mr: "श्रावण", en: "Shravana" },
+        { start: "2027-09-02", end: "2027-09-29", mr: "भाद्रपद", en: "Bhadrapada" },
+        { start: "2027-09-30", end: "2027-10-29", mr: "आश्विन", en: "Ashwin" },
+        { start: "2027-10-30", end: "2027-11-28", mr: "कार्तिक", en: "Kartik" },
+        { start: "2027-11-29", end: "2027-12-27", mr: "मार्गशीर्ष", en: "Margashirsha" },
+        { start: "2027-12-28", end: "2027-12-31", mr: "पौष", en: "Pausha" }
+      ];
+      function getMarathiMonthForDate(key) {
+        return LUNAR_MONTH_RANGES.find((r) => key >= r.start && key <= r.end) || { mr: "", en: "" };
+      }
+      function shortLunarLabel(name) {
+        if (!name) return "";
+        return Array.from(name).slice(0, 2).join("") + ".";
+      }
+
+      function formatTithiPart(tithiNum, isMr) {
+        if (tithiNum === 15) return isMr ? "पौर्णिमा" : "Purnima";
+        if (tithiNum === 30) return isMr ? "अमावस्या" : "Amavasya";
+        const isShukla = tithiNum <= 15;
+        const idx = isShukla ? tithiNum : tithiNum - 15;
+        return isMr ? (isShukla ? `शु. ${toMr(idx)}` : `कृ. ${toMr(idx)}`) : (isShukla ? `S.${idx}` : `K.${idx}`);
+      }
+
+      function getTithiNumberAtUtc(utcMs) {
+        const REF_NEW_MOON_UTC = Date.UTC(2000, 0, 6, 18, 14, 0);
+        const daysSince = (utcMs - REF_NEW_MOON_UTC) / 86400000;
+        const phase = ((daysSince % 29.530588853) + 29.530588853) % 29.530588853;
+        const tithi = Math.floor((phase / 29.530588853) * 30) + 1;
+        return Math.min(30, Math.max(1, tithi));
+      }
+
+      function getTithi(monthIdx, dayNum) {
+        const sunriseUtc = Date.UTC(YEAR, monthIdx, dayNum, 1, 25, 0);
+        const tStart = getTithiNumberAtUtc(sunriseUtc);
+        const tEnd = getTithiNumberAtUtc(sunriseUtc + 86400000);
+        const isKshaya = (((tEnd - tStart) + 30) % 30) === 2;
+        const midTithi = (tStart % 30) + 1;
+        const isShukla = tStart <= 15;
+        return {
+          labelMr: isKshaya ? `${formatTithiPart(tStart, true)}/${formatTithiPart(midTithi, true)}` : formatTithiPart(tStart, true),
+          labelEn: isKshaya ? `${formatTithiPart(tStart, false)}/${formatTithiPart(midTithi, false)}` : formatTithiPart(tStart, false),
+          pakshaMr: isShukla ? "शुक्ल पक्ष" : "कृष्ण पक्ष",
+          pakshaEn: isShukla ? "Shukla Paksha" : "Krishna Paksha",
+          isPurnima: tStart === 15 || (isKshaya && midTithi === 15),
+          isAmavasya: tStart === 30 || (isKshaya && midTithi === 30)
+        };
+      }
+
+      const monthsContainer = document.getElementById("monthsContainer");
+      const monthPills = document.getElementById("monthPills");
+      const searchBtn = document.getElementById("searchBtn");
+      const searchModalBackdrop = document.getElementById("searchModalBackdrop");
+      const searchModalTitle = document.getElementById("searchModalTitle");
+      const searchModalClose = document.getElementById("searchModalClose");
+      const searchInput = document.getElementById("searchInput");
+      const searchChips = document.getElementById("searchChips");
+      const searchResults = document.getElementById("searchResults");
+      let activeSearchCat = "ekadashi";
+      const officeHolidaysBtn = document.getElementById("officeHolidaysBtn");
+      const longWeekendBtn = document.getElementById("longWeekendBtn");
+      const langBtn = document.getElementById("langBtn");
+      const darkModeBtn = document.getElementById("darkModeBtn");
+      const installAppBtn = document.getElementById("installAppBtn");
+      const installModalBackdrop = document.getElementById("installModalBackdrop");
+      const installModalTitle = document.getElementById("installModalTitle");
+      const installModalClose = document.getElementById("installModalClose");
+      const installModalBody = document.getElementById("installModalBody");
+      let deferredInstallPrompt = null;
+      const printBtn = document.getElementById("printBtn");
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalHead = document.getElementById("modalHead");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+      const modalClose = document.getElementById("modalClose");
+      const officeModalBackdrop = document.getElementById("officeModalBackdrop");
+      const officeModalTitle = document.getElementById("officeModalTitle");
+      const officeModalClose = document.getElementById("officeModalClose");
+      const ohGovtCheckbox = document.getElementById("ohGovtCheckbox");
+      const ohGovtLabel = document.getElementById("ohGovtLabel");
+      const ohWeeklyOffLabel = document.getElementById("ohWeeklyOffLabel");
+      const ohWeeklyChips = document.getElementById("ohWeeklyChips");
+      const ohRuleNth = document.getElementById("ohRuleNth");
+      const ohRuleDow = document.getElementById("ohRuleDow");
+      const ohAddRuleBtn = document.getElementById("ohAddRuleBtn");
+      const ohRulesList = document.getElementById("ohRulesList");
+      const officeHolidayForm = document.getElementById("officeHolidayForm");
+      const ohDateInput = document.getElementById("ohDateInput");
+      const ohNameInput = document.getElementById("ohNameInput");
+      const ohDateLabel = document.getElementById("ohDateLabel");
+      const ohNameLabel = document.getElementById("ohNameLabel");
+      const ohAddBtn = document.getElementById("ohAddBtn");
+      const ohBulkLabel = document.getElementById("ohBulkLabel");
+      const ohBulkInput = document.getElementById("ohBulkInput");
+      const ohBulkBtn = document.getElementById("ohBulkBtn");
+      const ohBulkMsg = document.getElementById("ohBulkMsg");
+      const ohList = document.getElementById("ohList");
+      const ohExportIcsBtn = document.getElementById("ohExportIcsBtn");
+      const ohImportIcsBtn = document.getElementById("ohImportIcsBtn");
+      const ohImportIcsInput = document.getElementById("ohImportIcsInput");
+      const ohImportImgBtn = document.getElementById("ohImportImgBtn");
+      const ohImportImgInput = document.getElementById("ohImportImgInput");
+      const ohBackupJsonBtn = document.getElementById("ohBackupJsonBtn");
+      const ohRestoreJsonBtn = document.getElementById("ohRestoreJsonBtn");
+      const ohRestoreJsonInput = document.getElementById("ohRestoreJsonInput");
+      const ohCancelBtn = document.getElementById("ohCancelBtn");
+      const ohSaveBtn = document.getElementById("ohSaveBtn");
+      const ohTopSaveBtn = document.getElementById("ohTopSaveBtn");
+      let officeDraftSnapshot = null;
+      const lwModalBackdrop = document.getElementById("lwModalBackdrop");
+      const lwModalTitle = document.getElementById("lwModalTitle");
+      const lwModalClose = document.getElementById("lwModalClose");
+      const lwLeaveLabel = document.getElementById("lwLeaveLabel");
+      const lwLeaveBtns = document.getElementById("lwLeaveBtns");
+      const lwList = document.getElementById("lwList");
+      let lwMaxLeaves = 2;
+      let observer = null;
+
+      function setActiveMonthUI(monthIdx, scrollPill = true) {
+        state.activeMonth = monthIdx;
+        monthPills.querySelectorAll(".month-pill").forEach((pill, i) => {
+          const isActive = i === monthIdx;
+          pill.classList.toggle("active", isActive);
+          if (isActive && scrollPill) pill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        });
+      }
+
+      function scrollToMonth(monthIdx) {
+        const clamped = (monthIdx + 12) % 12;
+        setActiveMonthUI(clamped, true);
+        const section = document.getElementById(`month-${clamped}`);
+        if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function renderControls() {
+        const mr = state.lang === "mr";
+        officeHolidaysBtn.textContent = mr ? "🏢 सुट्ट्या" : "🏢 Holidays";
+        longWeekendBtn.textContent = mr ? "🏖️ लाँग वीकेंड" : "🏖️ Long Weekends";
+        langBtn.textContent = mr ? "EN" : "मराठी";
+        printBtn.textContent = mr ? "प्रिंट / PDF" : "Print / PDF";
+        monthPills.innerHTML = MONTHS.map((m, i) => `<button type="button" class="month-pill ${i === state.activeMonth ? "active" : ""}" data-month="${i}">${mr ? m.shortMr : m.shortEn}</button>`).join("");
+        monthPills.querySelectorAll(".month-pill").forEach((pill) => {
+          pill.addEventListener("click", () => scrollToMonth(Number(pill.dataset.month)));
+        });
+      }
+
+      function buildMonthHTML(monthIdx) {
+        const mr = state.lang === "mr";
+        const mInfo = MONTHS[monthIdx];
+        const firstDayOfWeek = new Date(YEAR, monthIdx, 1).getDay();
+        const daysInMonth = new Date(YEAR, monthIdx + 1, 0).getDate();
+        const MAX_COLS = 5;
+        let rowsHtml = "";
+
+        for (let dow = 0; dow < 7; dow++) {
+          const wd = WEEKDAYS[dow];
+          rowsHtml += `<tr>`;
+          rowsHtml += `<th scope="row" class="weekday-rail ${wd.cls}">${mr ? wd.mr : wd.en}<span class="wd-sub">${mr ? wd.en : wd.mr}</span></th>`;
+
+          for (let col = 0; col < MAX_COLS; col++) {
+            let dayNum = col * 7 + dow - firstDayOfWeek + 1;
+            if (col === 0 && dayNum < 1) {
+              const wrapDay = MAX_COLS * 7 + dow - firstDayOfWeek + 1;
+              if (wrapDay <= daysInMonth) dayNum = wrapDay;
+            }
+
+            if (dayNum < 1 || dayNum > daysInMonth) {
+              rowsHtml += `<td class="date-cell empty" aria-hidden="true"></td>`;
+            } else {
+              const key = makeKey(monthIdx, dayNum);
+              const isWeekend = isWeeklyOffDate(dayNum, dow);
+              const isCustomHoliday = Object.prototype.hasOwnProperty.call(CUSTOM_HOLIDAYS, key);
+              const isGovtHoliday = useGovtHolidays && Object.prototype.hasOwnProperty.call(GOVT_HOLIDAYS_2027, key);
+              const isHoliday = isWeekend || isCustomHoliday || isGovtHoliday;
+              const isToday = key === TODAY_KEY;
+              const hasNote = getNotesForDate(key).length > 0;
+              const lunarMonth = getMarathiMonthForDate(key);
+              const tithi = getTithi(monthIdx, dayNum);
+              const dayEvents = [...(EVENTS[key] || [])];
+              const moon = tithi.isPurnima ? "🌕" : tithi.isAmavasya ? "🌑" : "";
+              const iconKey = getFestivalIconKey(dayEvents);
+              const iconHtml = iconKey ? `<span class="fest-icon" aria-hidden="true">${FESTIVAL_SVGS[iconKey]}</span>` : "";
+              const noteDotHtml = hasNote ? `<span class="note-dot" aria-hidden="true"></span>` : "";
+              const todayBadgeHtml = isToday ? `<span class="today-badge">${mr ? "आज" : "Today"}</span>` : "";
+              const ganapatiCls = isGanapatiDate(key, dayEvents) ? "is-ganapati" : "";
+              const shravanCls = !ganapatiCls && isShravanDate(key) ? "is-shravan" : "";
+              const moonBgCls = tithi.isPurnima ? "is-purnima" : tithi.isAmavasya ? "is-amavasya" : "";
+              const tithiLabelLg = mr ? `${shortLunarLabel(lunarMonth.mr)} ${tithi.labelMr}` : `${shortLunarLabel(lunarMonth.en)} ${tithi.labelEn}`;
+              const tithiLabelSm = mr ? tithi.labelMr : tithi.labelEn;
+              const eventsHtml = dayEvents.map((ev) => {
+                const cls = ev.type === "holiday" ? "holiday-text" : ev.type;
+                return `<span class="event-line ${cls}">${mr ? ev.mr : ev.en}</span>`;
+              }).join("");
+
+              rowsHtml += `
+                <td class="date-cell ${isHoliday ? "is-holiday" : ""} ${isToday ? "is-today" : ""} ${ganapatiCls} ${shravanCls} ${moonBgCls}" data-month="${monthIdx}" data-day="${dayNum}" data-dow="${dow}">
+                  <div class="cell-inner">
+                    ${iconHtml}
+                    ${noteDotHtml}
+                    <span class="tithi-tag">${moon}<span class="lg-only-tithi">${tithiLabelLg}</span><span class="sm-only-tithi">${tithiLabelSm}</span></span>
+                    <span class="date-num">${mr ? toMr(dayNum) : dayNum}</span>
+                    ${todayBadgeHtml}
+                    ${eventsHtml ? `<div class="events-list">${eventsHtml}</div>` : ""}
+                  </div>
+                </td>
+              `;
+            }
+          }
+          rowsHtml += `</tr>`;
+        }
+
+        const pdfNavHtml = `<nav class="pdf-nav" aria-label="Jump to month">${MONTHS.map((m, i) =>
+          `<a href="#month-${i}" class="${i === monthIdx ? "current" : ""}">${mr ? m.shortMr : m.shortEn}</a>`
+        ).join("")}</nav>`;
+
+        return `
+          <section class="calendar-sheet" id="month-${monthIdx}" data-month="${monthIdx}">
+            <header class="calendar-header">
+              <h2 class="header-month">${mr ? `${mInfo.mr} २०२७` : `${mInfo.en} 2027`}</h2>
+              <p class="header-subtitle">${mr ? `${mInfo.lunarMr} • ${mInfo.shakaMr}` : `${mInfo.lunarEn} • ${mInfo.shakaEn}`}</p>
+              ${pdfNavHtml}
+            </header>
+            <div class="table-scroll">
+              <table class="cal-table" aria-label="${mInfo.en} 2027">
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+            <footer class="month-credit">
+              <div>${mr ? "मराठी दिनदर्शिका २०२७" : "Marathi Calendar 2027"} • <a href="https://marathi-calender-2027.blogspot.com/" target="_blank" rel="noopener noreferrer">marathi-calender-2027.blogspot.com</a></div>
+              <div>${mr ? "निर्मिती: " : "Made by: "}<a class="credit-ig" href="https://www.instagram.com/kasote_saurabh/" target="_blank" rel="noopener noreferrer">${mr ? "कासोटे सौरभ (Kasote_Saurabh)" : "Kasote_Saurabh"}</a></div>
+            </footer>
+          </section>
+        `;
+      }
+
+      function setupObserver() {
+        if (observer) observer.disconnect();
+        observer = new IntersectionObserver(
+          (entries) => {
+            let best = null;
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                if (!best || entry.intersectionRatio > best.intersectionRatio) best = entry;
+              }
+            }
+            if (best) {
+              const idx = Number(best.target.dataset.month);
+              if (idx !== state.activeMonth) setActiveMonthUI(idx, true);
+            }
+          },
+          { rootMargin: "-140px 0px -45% 0px", threshold: [0.1, 0.25, 0.5, 0.75] }
+        );
+        monthsContainer.querySelectorAll(".calendar-sheet").forEach((sheet) => observer.observe(sheet));
+      }
+
+      function buildPrintSummaryHTML() {
+        const mr = state.lang === "mr";
+        const merged = {};
+        if (useGovtHolidays) {
+          Object.entries(GOVT_HOLIDAYS_2027).forEach(([k, v]) => { merged[k] = mr ? v.mr : v.en; });
+        }
+        Object.entries(CUSTOM_HOLIDAYS).forEach(([k, v]) => { merged[k] = v || (mr ? "ऑफिस सुट्टी" : "Office Holiday"); });
+        const keys = Object.keys(merged).sort();
+        const holidaysHtml = keys.length > 0
+          ? keys.map((k) => {
+              const parts = k.split("-");
+              const m = Number(parts[1]) - 1;
+              const d = Number(parts[2]);
+              const dow = new Date(YEAR, m, d).getDay();
+              const dateLabel = mr
+                ? `${toMr(d)} ${MONTHS[m].shortMr} (${WEEKDAYS[dow].mr})`
+                : `${d} ${MONTHS[m].shortEn} (${WEEKDAYS[dow].en})`;
+              return `<div class="ps-item"><span style="font-weight:800; color:#D90429;">${dateLabel}</span><span style="font-weight:700; color:#0A194E; text-align:right;">${merged[k].replace(/</g, "&lt;")}</span></div>`;
+            }).join("")
+          : `<div style="grid-column:1 / -1; text-align:center; font-size:10px; color:#64748b; padding:12px;">${mr ? "कोणतीही शासकीय किंवा ऑफिस सुट्टी निवडलेली नाही." : "No Govt or Office holidays selected."}</div>`;
+
+        const lwPlans = computeLongWeekends(1).slice(0, 12);
+        const lwHtml = lwPlans.length > 0
+          ? lwPlans.map((p) => {
+              const leaveInfo = p.leavesUsed === 0
+                ? (mr ? "थेट (० रजा)" : "Direct (0 leave)")
+                : (mr ? `${toMr(p.leavesUsed)} रजा` : `${p.leavesUsed} leave`);
+              return `<div class="ps-lw-item">${formatShortDate(p.start, mr)} – ${formatShortDate(p.end, mr)} • ${mr ? `${toMr(p.totalDays)} दिवस` : `${p.totalDays} days`} (${leaveInfo})</div>`;
+            }).join("")
+          : `<div style="grid-column:1 / -1; font-size:9.5px; color:#64748b;">${mr ? "सुट्ट्या निवडल्यानंतर लाँग वीकेंड येथे दिसतील." : "Select holidays to view long weekends here."}</div>`;
+
+        return `
+          <section class="print-summary-sheet" aria-label="2027 Holiday Summary">
+            <header class="calendar-header" style="padding:12px 14px;">
+              <h2 class="header-month" style="font-size:22px;">${mr ? "२०२७ सुट्ट्या व लाँग वीकेंड सारांश" : "2027 Holidays & Long Weekends Summary"}</h2>
+              <p class="header-subtitle" style="font-size:10.5px;">${mr ? `एकूण निवडलेल्या सुट्ट्या: ${toMr(keys.length)}` : `Total Selected Holidays: ${keys.length}`}</p>
+            </header>
+            <div class="ps-grid">${holidaysHtml}</div>
+            <div class="ps-lw-section">
+              <div class="ps-lw-title">${mr ? "🏖️ प्रमुख लाँग वीकेंड २०२७ (०–१ रजा)" : "🏖️ Top Long Weekends 2027 (0–1 Leave)"}</div>
+              <div class="ps-lw-grid">${lwHtml}</div>
+            </div>
+            <footer class="month-credit">
+              <div>${mr ? "मराठी दिनदर्शिका २०२७" : "Marathi Calendar 2027"} • <a href="https://marathi-calender-2027.blogspot.com/" target="_blank" rel="noopener noreferrer">marathi-calender-2027.blogspot.com</a></div>
+            </footer>
+          </section>
+        `;
+      }
+
+      function renderAllMonths() {
+        renderControls();
+        monthsContainer.innerHTML = MONTHS.map((_, i) => buildMonthHTML(i)).join("") + buildPrintSummaryHTML();
+        monthsContainer.querySelectorAll("td.date-cell:not(.empty)").forEach((cell) => {
+          cell.addEventListener("click", () => openModal(Number(cell.dataset.month), Number(cell.dataset.day), Number(cell.dataset.dow)));
+        });
+        setupObserver();
+      }
+
+      function openModal(monthIdx, dayNum, dow, fromLongWeekend = false, fromSearch = false) {
+        const mr = state.lang === "mr";
+        const mInfo = MONTHS[monthIdx];
+        const key = makeKey(monthIdx, dayNum);
+        const isWeekend = isWeeklyOffDate(dayNum, dow);
+        const isCustomHoliday = Object.prototype.hasOwnProperty.call(CUSTOM_HOLIDAYS, key);
+        const isGovtHoliday = useGovtHolidays && Object.prototype.hasOwnProperty.call(GOVT_HOLIDAYS_2027, key);
+        const isHoliday = isWeekend || isCustomHoliday || isGovtHoliday;
+        const tithi = getTithi(monthIdx, dayNum);
+        const dayEvents = [...(EVENTS[key] || [])];
+        if (isGovtHoliday) {
+          const g = GOVT_HOLIDAYS_2027[key];
+          dayEvents.unshift({ type: "holiday", mr: `शासकीय सुट्टी: ${g.mr}`, en: `Govt Holiday: ${g.en}` });
+        }
+        if (isCustomHoliday) {
+          const label = CUSTOM_HOLIDAYS[key] || (mr ? "ऑफिस सुट्टी" : "Office Holiday");
+          dayEvents.unshift({ type: "holiday", mr: label, en: label });
+        }
+        const iconKey = getFestivalIconKey(dayEvents);
+        const lunarMonth = getMarathiMonthForDate(key);
+        const shakaText = (monthIdx < 3 || (monthIdx === 3 && dayNum < 7))
+          ? (mr ? "शालिवाहन शके १९४८" : "Shalivahan Shaka 1948")
+          : (mr ? "शालिवाहन शके १९४९ • प्लवंग नाम संवत्सर" : "Shalivahan Shaka 1949 • Plavanga Samvatsara");
+
+        modalHead.className = `modal-head ${isHoliday ? "holiday-head" : ""}`;
+        modalTitle.textContent = mr ? `${toMr(dayNum)} ${mInfo.mr} २०२७` : `${dayNum} ${mInfo.en} 2027`;
+
+        let bodyHtml = iconKey ? `<div class="modal-hero-icon" aria-hidden="true">${FESTIVAL_SVGS[iconKey]}</div>` : "";
+        bodyHtml += `
+          <div class="modal-row"><span class="modal-label">${mr ? "वार" : "Weekday"}</span><span class="modal-value">${mr ? WEEKDAYS[dow].fullMr : WEEKDAYS[dow].fullEn}</span></div>
+          <div class="modal-row"><span class="modal-label">${mr ? "सुट्टी" : "Status"}</span><span class="modal-value" style="color:${isHoliday ? "#D90429" : "#0A194E"};">${isCustomHoliday ? (mr ? "ऑफिस सुट्टी" : "Office Holiday") : isGovtHoliday ? (mr ? "महाराष्ट्र शासकीय सुट्टी" : "Maharashtra Govt Holiday") : isWeekend ? (mr ? "साप्ताहिक सुट्टी" : "Weekend Holiday") : (mr ? "कामाचा दिवस" : "Working Day")}</span></div>
+          <div class="modal-row"><span class="modal-label">${mr ? "मराठी महिना" : "Marathi Month"}</span><span class="modal-value">${mr ? (lunarMonth.mr || mInfo.lunarMr) : (lunarMonth.en || mInfo.lunarEn)}</span></div>
+          <div class="modal-row"><span class="modal-label">${mr ? "शके" : "Shaka Year"}</span><span class="modal-value">${shakaText}</span></div>
+          <div class="modal-row"><span class="modal-label">${mr ? "तिथी" : "Tithi"}</span><span class="modal-value">${mr ? tithi.labelMr : tithi.labelEn} ${tithi.isPurnima ? "🌕" : tithi.isAmavasya ? "🌑" : ""}</span></div>
+          <div class="modal-row"><span class="modal-label">${mr ? "पक्ष" : "Paksha"}</span><span class="modal-value">${mr ? tithi.pakshaMr : tithi.pakshaEn}</span></div>`;
+        if (dayEvents.length > 0) {
+          bodyHtml += `<div class="modal-events-block">` + dayEvents.map((ev) => `<div class="modal-event-item ${ev.type === "holiday" ? "holiday-text" : ev.type}">• ${mr ? ev.mr : ev.en}</div>`).join("") + `</div>`;
+        }
+        const chandroday = SANKASHTI_CHANDRODAY[key];
+        if (chandroday) {
+          const cities = [
+            { mr: "मुंबई", en: "Mumbai", t: chandroday.mumbai },
+            { mr: "पुणे", en: "Pune", t: chandroday.pune },
+            { mr: "कोल्हापूर", en: "Kolhapur", t: chandroday.kolhapur },
+            { mr: "बेंगळुरू", en: "Bengaluru", t: chandroday.bengaluru },
+            { mr: "हैदराबाद", en: "Hyderabad", t: chandroday.hyderabad },
+            { mr: "दिल्ली", en: "Delhi", t: chandroday.delhi }
+          ];
+          bodyHtml += `
+            <div style="margin-top:12px; padding:10px; background:#fdf2f8; border:1px solid #f9a8d4; border-radius:10px;">
+              <div style="font-size:12.5px; font-weight:800; color:#9d174d; margin-bottom:8px;">${mr ? "🌙 संकष्ट चतुर्थी चंद्रोदय (अंदाजित वेळ)" : "🌙 Sankashti Chandroday (Approx. IST)"}</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                ${cities.map((c) => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; background:#ffffff; border:1px solid #fbcfe8; border-radius:6px; padding:5px 8px; font-size:12px;">
+                    <span style="font-weight:700; color:#475569;">${mr ? c.mr : c.en}</span>
+                    <span style="font-weight:800; color:#9d174d;">${c.t}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>`;
+        }
+        const notesList = getNotesForDate(key);
+        const notesItemsHtml = notesList.map((txt, idx) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:7px; font-size:12.5px; margin-bottom:5px;">
+            <span style="color:#0A194E; font-weight:600; word-break:break-word;">• ${txt.replace(/</g, "&lt;")}</span>
+            <button type="button" class="del-note-item" data-note-idx="${idx}" aria-label="Delete" style="background:#ffffff; border:1px solid #fca5a5; color:#D90429; border-radius:6px; padding:2px 7px; font-weight:800; cursor:pointer; flex-shrink:0;">×</button>
+          </div>
+        `).join("");
+        bodyHtml += `
+          <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <label for="noteInput" style="display:block; font-size:12.5px; font-weight:700; color:#475569; margin-bottom:6px;">${mr ? "📝 वैयक्तिक नोंदी / रिमाइंडर" : "📝 Personal Notes / Reminders"}</label>
+            <div id="notesListBox">${notesItemsHtml}</div>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <input id="noteInput" type="text" placeholder="${mr ? "उदा. वाढदिवस, मिटिंग, बिल..." : "e.g. Birthday, meeting, bill..."}" style="flex:1; min-width:0; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:13px;" />
+              <button id="saveNoteBtn" type="button" class="btn btn-primary" style="padding:6px 12px; font-size:12.5px; flex-shrink:0;">${mr ? "+ जोडा" : "+ Add"}</button>
+            </div>
+          </div>
+          <button id="shareCardBtn" type="button" class="btn" style="margin-top:10px; width:100%; background:#fdf2f8; border-color:#f9a8d4; color:#9d174d;">${mr ? "🖼️ इमेज कार्ड शेअर / डाउनलोड करा" : "🖼️ Share / Download Image Card"}</button>`;
+        if (fromLongWeekend) {
+          bodyHtml += `<button id="modalBackToLw" type="button" class="btn" style="margin-top:8px; width:100%; background:#ecfdf5; border-color:#6ee7b7; color:#065f46;">${mr ? "← लाँग वीकेंड प्लॅनवर परत जा" : "← Back to Long Weekends"}</button>`;
+        }
+        if (fromSearch) {
+          bodyHtml += `<button id="modalBackToSearch" type="button" class="btn" style="margin-top:8px; width:100%; background:#eef2ff; border-color:#a5b4fc; color:#3730a3;">${mr ? "← शोधावर परत जा" : "← Back to Search"}</button>`;
+        }
+        modalBody.innerHTML = bodyHtml;
+        const saveNoteBtn = document.getElementById("saveNoteBtn");
+        const noteInput = document.getElementById("noteInput");
+        const shareCardBtn = document.getElementById("shareCardBtn");
+        if (saveNoteBtn && noteInput) {
+          const addNote = () => {
+            const val = noteInput.value.trim();
+            if (!val) return;
+            const updated = [...getNotesForDate(key), val];
+            setNotesForDate(key, updated);
+            renderAllMonths();
+            openModal(monthIdx, dayNum, dow, fromLongWeekend, fromSearch);
+          };
+          saveNoteBtn.addEventListener("click", addNote);
+          noteInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addNote(); } });
+        }
+        modalBody.querySelectorAll(".del-note-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.noteIdx);
+            const updated = getNotesForDate(key).filter((_, i) => i !== idx);
+            setNotesForDate(key, updated);
+            renderAllMonths();
+            openModal(monthIdx, dayNum, dow, fromLongWeekend, fromSearch);
+          });
+        });
+        if (shareCardBtn) {
+          shareCardBtn.addEventListener("click", () => {
+            shareDateCardImage(monthIdx, dayNum, dow, tithi, dayEvents, isHoliday, shakaText);
+          });
+        }
+        if (fromLongWeekend) {
+          const backBtn = document.getElementById("modalBackToLw");
+          if (backBtn) backBtn.addEventListener("click", () => { closeModal(); lwModalBackdrop.classList.add("open"); });
+        }
+        if (fromSearch) {
+          const backBtn = document.getElementById("modalBackToSearch");
+          if (backBtn) backBtn.addEventListener("click", () => { closeModal(); searchModalBackdrop.classList.add("open"); });
+        }
+        modalBackdrop.dataset.fromSearch = fromSearch ? "1" : "";
+        modalBackdrop.classList.add("open");
+      }
+
+      function shareDateCardImage(monthIdx, dayNum, dow, tithi, dayEvents, isHoliday, shakaText) {
+        const mr = state.lang === "mr";
+        const mInfo = MONTHS[monthIdx];
+        const key = makeKey(monthIdx, dayNum);
+        const chandroday = SANKASHTI_CHANDRODAY[key];
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080; canvas.height = 1080;
+        const ctx = canvas.getContext("2d");
+
+        const drawRoundRect = (x, y, w, h, r) => {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
+        };
+
+        const getGreetingCore = () => {
+          const joined = dayEvents.map((e) => `${e.mr} ${e.en}`.toLowerCase()).join(" ");
+          if (joined.includes("नूतन वर्ष") || joined.includes("new year")) return mr ? "नूतन वर्षाच्या हार्दिक शुभेच्छा!" : "Happy New Year 2027!";
+          if (joined.includes("गुढीपाडवा") || joined.includes("gudi padwa")) return mr ? "गुढीपाडव्याच्या हार्दिक शुभेच्छा!" : "Happy Gudi Padwa!";
+          if (joined.includes("शिवजयंती") || joined.includes("shivaji")) return mr ? "शिवजयंतीच्या हार्दिक शुभेच्छा!" : "Happy Shivaji Jayanti!";
+          if (joined.includes("मकर संक्रांती") || joined.includes("sankranti")) return mr ? "मकर संक्रांतीच्या हार्दिक शुभेच्छा!" : "Happy Makar Sankranti!";
+          if (joined.includes("होळी") || joined.includes("holi") || joined.includes("रंगपंचमी")) return mr ? "होळीच्या हार्दिक शुभेच्छा!" : "Happy Holi!";
+          if (joined.includes("महाराष्ट्र दिन") || joined.includes("maharashtra day")) return mr ? "महाराष्ट्र दिनाच्या हार्दिक शुभेच्छा!" : "Happy Maharashtra Day!";
+          if (joined.includes("स्वातंत्र्य") || joined.includes("independence")) return mr ? "स्वातंत्र्य दिनाच्या हार्दिक शुभेच्छा!" : "Happy Independence Day!";
+          if (joined.includes("गणेश") || joined.includes("sankashti") || joined.includes("संकष्ट")) return mr ? "गणेशोत्सवाच्या हार्दिक शुभेच्छा!" : "Happy Ganesh Chaturthi!";
+          if (joined.includes("एकादशी") || joined.includes("ekadashi")) return mr ? "एकादशीच्या हार्दिक शुभेच्छा!" : "Happy Ekadashi!";
+          if (joined.includes("दिवाळी") || joined.includes("diwali") || joined.includes("लक्ष्मीपूजन") || joined.includes("पाडवा") || joined.includes("भाऊबीज")) return mr ? "दीपावलीच्या हार्दिक शुभेच्छा!" : "Happy Diwali!";
+          if (joined.includes("दसरा") || joined.includes("dussehra")) return mr ? "दसऱ्याच्या हार्दिक शुभेच्छा!" : "Happy Dussehra!";
+          if (joined.includes("नाताळ") || joined.includes("christmas")) return mr ? "नाताळाच्या हार्दिक शुभेच्छा!" : "Merry Christmas!";
+          if (joined.includes("रमजान") || joined.includes("eid")) return mr ? "ईद मुबारक!" : "Eid Mubarak!";
+          if (tithi.isPurnima) return mr ? "पौर्णिमेच्या हार्दिक शुभेच्छा!" : "Happy Purnima!";
+          if (tithi.isAmavasya) return mr ? "अमावस्येच्या हार्दिक शुभेच्छा!" : "Peaceful Amavasya!";
+          if (dayEvents.length > 0) return mr ? `${dayEvents[0].mr}च्या हार्दिक शुभेच्छा!` : `Happy ${dayEvents[0].en}!`;
+          return mr ? "आजचा दिवस शुभ असो!" : "Have a wonderful day!";
+        };
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1080);
+        bgGrad.addColorStop(0, "#fdf2f8");
+        bgGrad.addColorStop(0.5, "#f8fafc");
+        bgGrad.addColorStop(1, "#eff6ff");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1080, 1080);
+
+        const rx = 52, ry = 52, rw = 976, rh = 976, rad = 42;
+        ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = "#ffffff";
+        drawRoundRect(rx, ry, rw, rh, rad);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = "#fca5a5";
+        ctx.lineWidth = 5;
+        drawRoundRect(rx, ry, rw, rh, rad);
+        ctx.stroke();
+
+        ctx.save();
+        drawRoundRect(rx, ry, rw, rh, rad);
+        ctx.clip();
+
+        const headGrad = ctx.createLinearGradient(rx, ry, rx + rw, ry + 260);
+        headGrad.addColorStop(0, "#9f1239");
+        headGrad.addColorStop(0.55, "#881337");
+        headGrad.addColorStop(1, "#1e1b4b");
+        ctx.fillStyle = headGrad;
+        ctx.fillRect(rx, ry, rw, 262);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '800 58px "Mukta", "Noto Sans Devanagari", sans-serif';
+        ctx.fillText(mr ? `${mInfo.mr} २०२७` : `${mInfo.en} 2027`, 540, 142);
+
+        ctx.font = '700 30px "Noto Sans Devanagari", sans-serif';
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        ctx.fillText(mr ? `${mInfo.lunarMr} • ${shakaText}` : `${mInfo.lunarEn} • ${shakaText}`, 540, 206, 900);
+
+        ctx.font = '800 36px "Noto Sans Devanagari", sans-serif';
+        ctx.fillStyle = "#be123c";
+        ctx.fillText(mr ? WEEKDAYS[dow].fullMr : WEEKDAYS[dow].fullEn, 540, 356);
+
+        ctx.font = '800 220px "Mukta", "Noto Sans Devanagari", sans-serif';
+        ctx.fillStyle = "#be123c";
+        ctx.fillText(mr ? toMr(dayNum) : String(dayNum), 540, 566);
+
+        ctx.font = '700 36px "Noto Sans Devanagari", sans-serif';
+        ctx.fillStyle = "#334155";
+        ctx.fillText(mr ? `${tithi.labelMr} • ${tithi.pakshaMr}` : `${tithi.labelEn} • ${tithi.pakshaEn}`, 540, 646, 860);
+
+        const bannerY = chandroday ? 682 : 700;
+        const bannerH = chandroday ? 96 : 112;
+        ctx.fillStyle = "#fff1f2";
+        ctx.strokeStyle = "#fecdd3";
+        ctx.lineWidth = 3;
+        drawRoundRect(104, bannerY, 872, bannerH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        const greetingText = `🎉 ${getGreetingCore()} 🎉`;
+        ctx.font = '800 38px "Noto Sans Devanagari", sans-serif';
+        ctx.fillStyle = "#9f1239";
+        ctx.fillText(greetingText, 540, bannerY + bannerH * 0.64, 830);
+
+        if (chandroday) {
+          ctx.fillStyle = "#fdf2f8";
+          ctx.strokeStyle = "#f9a8d4";
+          ctx.lineWidth = 2;
+          drawRoundRect(104, bannerY + bannerH + 10, 872, 48, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '700 22px "Noto Sans Devanagari", sans-serif';
+          ctx.fillStyle = "#9d174d";
+          ctx.fillText(
+            mr
+              ? `🌙 चंद्रोदय: मुंबई ${chandroday.mumbai} • पुणे ${chandroday.pune} • कोल्हापूर ${chandroday.kolhapur}`
+              : `🌙 Moonrise: Mumbai ${chandroday.mumbai} • Pune ${chandroday.pune} • Kolhapur ${chandroday.kolhapur}`,
+            540,
+            bannerY + bannerH + 41,
+            830
+          );
+        }
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(104, 876);
+        ctx.lineTo(976, 876);
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.font = '800 31px "Noto Sans Devanagari", sans-serif';
+        ctx.fillStyle = "#1e293b";
+        ctx.fillText("marathi-calender-2027.blogspot.com", 108, 926, 720);
+
+        ctx.font = '700 27px "Noto Sans Devanagari", sans-serif';
+        ctx.fillStyle = "#be123c";
+        ctx.fillText(mr ? "मराठी दिनदर्शिका २०२७" : "Marathi Calendar 2027", 108, 976, 720);
+
+        ctx.restore();
+
+        const finishExport = () => {
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const fileName = `marathi-calendar-${key}.png`;
+            const file = new File([blob], fileName, { type: "image/png" });
+            if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+              navigator.share({
+                files: [file],
+                title: mr ? "मराठी दिनदर्शिका २०२७" : "Marathi Calendar 2027",
+                text: `${greetingText}\nhttps://marathi-calender-2027.blogspot.com/`
+              }).catch(() => {});
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }, "image/png");
+        };
+
+        const qrImg = new Image();
+        qrImg.crossOrigin = "anonymous";
+        const qrTimeout = setTimeout(() => finishExport(), 900);
+        qrImg.onload = () => {
+          clearTimeout(qrTimeout);
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#fecdd3";
+          ctx.lineWidth = 2;
+          drawRoundRect(856, 888, 116, 116, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.drawImage(qrImg, 864, 896, 100, 100);
+          finishExport();
+        };
+        qrImg.onerror = () => { clearTimeout(qrTimeout); finishExport(); };
+        qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=0&data=https%3A%2F%2Fmarathi-calender-2027.blogspot.com%2F";
+      }
+
+      function shareLongWeekendCardImage(plan) {
+        const mr = state.lang === "mr";
+        const isDirect = plan.leavesUsed === 0;
+        const leaveKeys = new Set(plan.leaveDays.map((ld) => ld.key));
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080; canvas.height = 1080;
+        const ctx = canvas.getContext("2d");
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1080);
+        bgGrad.addColorStop(0, isDirect ? "#ecfdf5" : "#fffbeb");
+        bgGrad.addColorStop(0.5, "#f8fafc");
+        bgGrad.addColorStop(1, "#eff6ff");
+        ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, 1080, 1080);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = isDirect ? "#6ee7b7" : "#fcd34d";
+        ctx.lineWidth = 6;
+        const rx = 56, ry = 56, rw = 968, rh = 968, rad = 44;
+        ctx.beginPath();
+        ctx.moveTo(rx + rad, ry); ctx.lineTo(rx + rw - rad, ry); ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rad);
+        ctx.lineTo(rx + rw, ry + rh - rad); ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rad, ry + rh);
+        ctx.lineTo(rx + rad, ry + rh); ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rad);
+        ctx.lineTo(rx, ry + rad); ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        const headGrad = ctx.createLinearGradient(rx, ry, rx + rw, ry + 195);
+        if (isDirect) { headGrad.addColorStop(0, "#065f46"); headGrad.addColorStop(1, "#059669"); }
+        else { headGrad.addColorStop(0, "#92400e"); headGrad.addColorStop(1, "#d97706"); }
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(rx + rad, ry); ctx.lineTo(rx + rw - rad, ry); ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rad);
+        ctx.lineTo(rx + rw, ry + 195); ctx.lineTo(rx, ry + 195); ctx.lineTo(rx, ry + rad); ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
+        ctx.closePath(); ctx.fillStyle = headGrad; ctx.fill(); ctx.restore();
+
+        ctx.textAlign = "center"; ctx.fillStyle = "#ffffff";
+        ctx.font = '800 50px "Mukta", "Noto Sans Devanagari", sans-serif';
+        ctx.fillText(mr ? "🏖️ लाँग वीकेंड प्लॅन २०२७" : "🏖️ Long Weekend Plan 2027", 540, 128);
+        ctx.font = '700 28px "Noto Sans Devanagari", sans-serif';
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.fillText(
+          isDirect
+            ? (mr ? "✅ रजा न घेता थेट सुट्ट्या!" : "✅ Direct Long Weekend (0 Leaves)")
+            : (mr ? `💡 फक्त ${toMr(plan.leavesUsed)} रजा घ्या आणि मोठी सुट्टी मिळवा!` : `💡 Take just ${plan.leavesUsed} leave(s) for an extended break!`),
+          540, 174
+        );
+
+        const rangeText = `${formatShortDate(plan.start, mr)} – ${formatShortDate(plan.end, mr)}`;
+        ctx.font = '800 66px "Mukta", "Noto Sans Devanagari", sans-serif';
+        ctx.fillStyle = "#0A194E";
+        ctx.fillText(rangeText, 540, 336);
+
+        const daysBadge = mr ? `${toMr(plan.totalDays)} दिवसांची सुट्टी` : `${plan.totalDays} Days Off`;
+        ctx.fillStyle = isDirect ? "#d1fae5" : "#fef3c7";
+        ctx.strokeStyle = isDirect ? "#6ee7b7" : "#fcd34d";
+        ctx.lineWidth = 3;
+        ctx.fillRect(310, 360, 460, 62); ctx.strokeRect(310, 360, 460, 62);
+        ctx.font = '800 32px "Noto Sans Devanagari", sans-serif';
+        ctx.fillStyle = isDirect ? "#065f46" : "#b45309";
+        ctx.fillText(daysBadge, 540, 402);
+
+        const maxRows = 8;
+        const rowsToShow = plan.allDays.slice(0, maxRows);
+        let rowY = 456;
+        const rowH = Math.min(52, Math.floor(390 / Math.max(rowsToShow.length, 1)) - 8);
+        rowsToShow.forEach((day) => {
+          const isLeave = leaveKeys.has(day.key);
+          const customName = CUSTOM_HOLIDAYS[day.key] || "";
+          const govtObj = useGovtHolidays ? GOVT_HOLIDAYS_2027[day.key] : null;
+          const dateLabel = `${formatShortDate(day, mr)} (${mr ? WEEKDAYS[day.dow].mr : WEEKDAYS[day.dow].en})`;
+          let tagText, tagColor, rowBg, rowBorder;
+          if (isLeave) {
+            tagText = mr ? "तुमची रजा (Leave)" : "Your Leave";
+            tagColor = "#b45309"; rowBg = "#fef3c7"; rowBorder = "#fcd34d";
+          } else if (day.isHoliday) {
+            tagText = customName
+              ? (mr ? `ऑफिस: ${customName}` : `Office: ${customName}`)
+              : govtObj ? (mr ? `शासकीय: ${govtObj.mr}` : `Govt: ${govtObj.en}`) : (mr ? "ऑफिस सुट्टी" : "Office Holiday");
+            tagColor = "#be123c"; rowBg = "#ffe4e6"; rowBorder = "#fda4af";
+          } else {
+            tagText = mr ? "वीकेंड सुट्टी" : "Weekend";
+            tagColor = "#047857"; rowBg = "#d1fae5"; rowBorder = "#6ee7b7";
+          }
+          ctx.fillStyle = rowBg; ctx.strokeStyle = rowBorder; ctx.lineWidth = 2;
+          ctx.fillRect(104, rowY, 872, rowH); ctx.strokeRect(104, rowY, 872, rowH);
+          ctx.textAlign = "left"; ctx.font = '700 24px "Noto Sans Devanagari", sans-serif'; ctx.fillStyle = "#0A194E";
+          ctx.fillText(dateLabel, 128, rowY + rowH * 0.67);
+          ctx.textAlign = "right"; ctx.font = '700 22px "Noto Sans Devanagari", sans-serif'; ctx.fillStyle = tagColor;
+          ctx.fillText(tagText, 952, rowY + rowH * 0.67, 480);
+          rowY += rowH + 8;
+        });
+
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(100, 865); ctx.lineTo(980, 865); ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.font = '800 30px "Noto Sans Devanagari", sans-serif'; ctx.fillStyle = "#0A194E";
+        ctx.fillText(mr ? "मराठी दिनदर्शिका २०२७" : "Marathi Calendar 2027", 110, 922);
+        ctx.font = '700 26px "Noto Sans Devanagari", sans-serif'; ctx.fillStyle = "#be185d";
+        ctx.fillText("marathi-calender-2027.blogspot.com", 110, 966);
+        ctx.font = '600 20px "Noto Sans Devanagari", sans-serif'; ctx.fillStyle = "#64748b";
+        ctx.fillText(mr ? "📱 कॅलेंडर उघडण्यासाठी QR स्कॅन करा →" : "📱 Scan QR to open the calendar →", 110, 1002);
+
+        const finishExport = () => {
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const fileName = `long-weekend-${plan.start.key}.png`;
+            const file = new File([blob], fileName, { type: "image/png" });
+            if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+              navigator.share({
+                files: [file],
+                title: mr ? "मराठी दिनदर्शिका २०२७" : "Marathi Calendar 2027",
+                text: `${mr ? "लाँग वीकेंड प्लॅन" : "Long Weekend Plan"}: ${rangeText}\nhttps://marathi-calender-2027.blogspot.com/`
+              }).catch(() => {});
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }, "image/png");
+        };
+
+        const qrImg = new Image();
+        qrImg.crossOrigin = "anonymous";
+        const qrTimeout = setTimeout(() => finishExport(), 900);
+        qrImg.onload = () => {
+          clearTimeout(qrTimeout);
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2;
+          ctx.fillRect(850, 882, 126, 126); ctx.strokeRect(850, 882, 126, 126);
+          ctx.drawImage(qrImg, 858, 890, 110, 110);
+          finishExport();
+        };
+        qrImg.onerror = () => { clearTimeout(qrTimeout); finishExport(); };
+        qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=0&data=https%3A%2F%2Fmarathi-calender-2027.blogspot.com%2F";
+      }
+
+      function closeModal() {
+        const reopenSearch = modalBackdrop.dataset.fromSearch === "1";
+        modalBackdrop.dataset.fromSearch = "";
+        modalBackdrop.classList.remove("open");
+        if (reopenSearch && searchModalBackdrop) searchModalBackdrop.classList.add("open");
+      }
+
+      function renderOfficeHolidaysList() {
+        const mr = state.lang === "mr";
+        officeModalTitle.textContent = mr ? "ऑफिस सुट्ट्या जोडा / काढा" : "Manage Office Holidays";
+        ohGovtLabel.textContent = mr ? "🏛️ महाराष्ट्र शासकीय सुट्ट्या २०२७ दाखवा" : "🏛️ Show Maharashtra Govt Holidays 2027";
+        ohGovtCheckbox.checked = useGovtHolidays;
+        ohWeeklyOffLabel.textContent = mr ? "📅 साप्ताहिक सुट्ट्या (Weekly Off)" : "📅 Weekly Off Days";
+        ohAddRuleBtn.textContent = mr ? "+ नियम जोडा" : "+ Add Rule";
+
+        ohWeeklyChips.innerHTML = WEEKDAYS.map((wd, dow) => {
+          const active = weeklyOffDays.includes(dow);
+          return `<button type="button" data-wo="${dow}" style="padding:4px 9px; border-radius:999px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; border:1px solid ${active ? "#D90429" : "#cbd5e1"}; background:${active ? "#D90429" : "#ffffff"}; color:${active ? "#ffffff" : "#0A194E"};">${mr ? wd.mr : wd.en}</button>`;
+        }).join("");
+        ohWeeklyChips.querySelectorAll("button[data-wo]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dow = Number(btn.dataset.wo);
+            if (weeklyOffDays.includes(dow)) weeklyOffDays = weeklyOffDays.filter((x) => x !== dow);
+            else weeklyOffDays.push(dow);
+            saveWeeklyOffDays();
+            if (officeDraftSnapshot) officeDraftSnapshot.weeklyOffDays = [...weeklyOffDays];
+            renderOfficeHolidaysList();
+            renderAllMonths();
+          });
+        });
+
+        const prevDowVal = ohRuleDow.value;
+        ohRuleDow.innerHTML = WEEKDAYS.map((wd, dow) => `<option value="${dow}">${mr ? wd.fullMr : wd.fullEn}</option>`).join("");
+        if (prevDowVal !== "") ohRuleDow.value = prevDowVal;
+
+        const nthNamesMr = ["", "१ला", "२रा", "३रा", "४था", "५वा"];
+        const nthNamesEn = ["", "1st", "2nd", "3rd", "4th", "5th"];
+        ohRulesList.innerHTML = nthOffRules.map((r, idx) => `
+          <span style="display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:999px; background:#eff6ff; border:1px solid #93c5fd; font-size:11.5px; font-weight:700; color:#1e3a8a;">
+            ${mr ? `${nthNamesMr[r.nth]} ${WEEKDAYS[r.dow].fullMr}` : `${nthNamesEn[r.nth]} ${WEEKDAYS[r.dow].fullEn}`}
+            <button type="button" data-del-rule="${idx}" style="background:none; border:none; color:#D90429; font-weight:800; cursor:pointer; font-size:13px; line-height:1;">×</button>
+          </span>
+        `).join("");
+        ohRulesList.querySelectorAll("button[data-del-rule]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            nthOffRules.splice(Number(btn.dataset.delRule), 1);
+            saveNthOffRules();
+            if (officeDraftSnapshot) officeDraftSnapshot.nthOffRules = nthOffRules.map((r) => ({ ...r }));
+            renderOfficeHolidaysList();
+            renderAllMonths();
+          });
+        });
+
+        ohDateLabel.textContent = mr ? "तारीख निवडा (२०२७)" : "Select Date (2027)";
+        ohNameLabel.textContent = mr ? "सुट्टीचे नाव (ऐच्छिक)" : "Holiday Name (Optional)";
+        ohAddBtn.textContent = mr ? "+ सुट्टी जोडा" : "+ Add Holiday";
+        ohBulkLabel.textContent = mr ? "किंवा यादी पेस्ट करा (Excel / मजकूर)" : "Or paste a holiday list (Excel / text)";
+        ohBulkInput.placeholder = mr
+          ? "उदा.\n1 jan New Year\n24 feb Office Event\n15 Aug Independence Day"
+          : "e.g.\n1 jan New Year\n24 feb Office Event\n15 Aug Independence Day";
+        ohBulkBtn.textContent = mr ? "📥 यादीतून सर्व सुट्ट्या जोडा" : "📥 Import All Holidays";
+        if (ohExportIcsBtn) ohExportIcsBtn.textContent = mr ? "📅 .ics डाउनलोड करा" : "📅 Export .ics";
+        if (ohImportIcsBtn) ohImportIcsBtn.textContent = mr ? "📤 .ics इम्पोर्ट करा" : "📤 Import .ics";
+        if (ohImportImgBtn) ohImportImgBtn.textContent = mr ? "📷 इमेज / फोटोमधून सुट्ट्या जोडा (OCR)" : "📷 Import from Image / Snapshot (OCR)";
+        if (ohBackupJsonBtn) ohBackupJsonBtn.textContent = mr ? "💾 बॅकअप (JSON)" : "💾 Backup (JSON)";
+        if (ohRestoreJsonBtn) ohRestoreJsonBtn.textContent = mr ? "♻️ रिस्टोअर (JSON)" : "♻️ Restore (JSON)";
+        ohCancelBtn.textContent = mr ? "रद्द करा" : "Cancel";
+        ohSaveBtn.textContent = mr ? "💾 जतन करा" : "💾 Save";
+
+        const keys = Object.keys(CUSTOM_HOLIDAYS).sort();
+        if (keys.length === 0) {
+          ohList.innerHTML = `<div style="font-size:13px; color:#64748b; text-align:center; padding:10px 0;">${mr ? "अजून कोणतीही ऑफिस सुट्टी जोडलेली नाही." : "No custom office holidays added yet."}</div>`;
+          return;
+        }
+        ohList.innerHTML = keys.map((k) => `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 10px; background:#fff1f2; border:1px solid #fecaca; border-radius:8px; font-size:13px;"><span style="color:#0A194E; font-weight:700;">${k} — <span style="color:#D90429;">${CUSTOM_HOLIDAYS[k] || (mr ? "ऑफिस सुट्टी" : "Office Holiday")}</span></span><button type="button" data-del="${k}" style="background:#ffffff; border:1px solid #fca5a5; color:#D90429; border-radius:6px; padding:2px 8px; font-weight:700; cursor:pointer;">${mr ? "काढा" : "Remove"}</button></div>`).join("");
+        ohList.querySelectorAll("button[data-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            delete CUSTOM_HOLIDAYS[btn.dataset.del];
+            renderOfficeHolidaysList();
+          });
+        });
+      }
+
+      function openOfficeModal() {
+        officeDraftSnapshot = {
+          useGovtHolidays,
+          weeklyOffDays: [...weeklyOffDays],
+          nthOffRules: nthOffRules.map((r) => ({ ...r })),
+          CUSTOM_HOLIDAYS: { ...CUSTOM_HOLIDAYS }
+        };
+        ohBulkMsg.textContent = "";
+        renderOfficeHolidaysList();
+        officeModalBackdrop.classList.add("open");
+      }
+
+      function cancelOfficeModal() {
+        if (officeDraftSnapshot) {
+          useGovtHolidays = officeDraftSnapshot.useGovtHolidays;
+          weeklyOffDays = [...officeDraftSnapshot.weeklyOffDays];
+          nthOffRules = officeDraftSnapshot.nthOffRules.map((r) => ({ ...r }));
+          CUSTOM_HOLIDAYS = { ...officeDraftSnapshot.CUSTOM_HOLIDAYS };
+          officeDraftSnapshot = null;
+        }
+        officeModalBackdrop.classList.remove("open");
+      }
+
+      function saveOfficeModal() {
+        saveGovtToggle();
+        saveWeeklyOffDays();
+        saveNthOffRules();
+        saveCustomHolidays();
+        officeDraftSnapshot = null;
+        officeModalBackdrop.classList.remove("open");
+        renderAllMonths();
+      }
+
+      function computeLongWeekends(maxLeaves) {
+        const days = [];
+        for (let m = 0; m < 12; m++) {
+          const count = new Date(YEAR, m + 1, 0).getDate();
+          for (let d = 1; d <= count; d++) {
+            const dow = new Date(YEAR, m, d).getDay();
+            const key = makeKey(m, d);
+            const isWeekend = isWeeklyOffDate(d, dow);
+            const isHoliday = isAnyHolidayKey(key);
+            days.push({ m, d, dow, key, isOff: isWeekend || isHoliday, isHoliday });
+          }
+        }
+        const plans = [];
+        for (let i = 0; i < days.length; i++) {
+          if (!days[i].isOff) continue;
+          let leavesUsed = 0, j = i;
+          const leaveDays = [];
+          while (j < days.length) {
+            if (days[j].isOff) j++;
+            else if (leavesUsed < maxLeaves) { leavesUsed++; leaveDays.push(days[j]); j++; }
+            else break;
+          }
+          while (j > i && !days[j - 1].isOff) { j--; leaveDays.pop(); leavesUsed--; }
+          const len = j - i;
+          if (len >= (maxLeaves === 0 ? 3 : Math.max(4, 3 + leavesUsed)) && leavesUsed <= maxLeaves) {
+            if (days.slice(i, j).some((x) => x.isHoliday) || leavesUsed === 0) {
+              plans.push({ start: days[i], end: days[j - 1], totalDays: len, leavesUsed, leaveDays, allDays: days.slice(i, j) });
+            }
+          }
+        }
+        const filtered = [];
+        for (const p of plans) {
+          const prev = filtered[filtered.length - 1];
+          if (prev && p.start.key <= prev.end.key) {
+            if (p.totalDays > prev.totalDays || (p.totalDays === prev.totalDays && p.leavesUsed < prev.leavesUsed)) filtered[filtered.length - 1] = p;
+          } else filtered.push(p);
+        }
+        return filtered;
+      }
+
+      function formatShortDate(item, mr) {
+        return mr ? `${toMr(item.d)} ${MONTHS[item.m].shortMr}` : `${item.d} ${MONTHS[item.m].shortEn}`;
+      }
+
+      function renderLongWeekends() {
+        const mr = state.lang === "mr";
+        lwModalTitle.textContent = mr ? "🏖️ लाँग वीकेंड प्लॅन २०२७" : "🏖️ Long Weekend Plans 2027";
+        lwLeaveLabel.textContent = mr ? "कमाल रजा (Leave) निवडा:" : "Max Leaves to Use:";
+        lwLeaveBtns.querySelectorAll(".lw-leave-pill").forEach((btn) => {
+          const active = Number(btn.dataset.leaves) === lwMaxLeaves;
+          btn.style.background = active ? "#065f46" : "#f8fafc";
+          btn.style.color = active ? "#ffffff" : "#0A194E";
+          btn.style.borderColor = active ? "#065f46" : "#cbd5e1";
+        });
+        const plans = computeLongWeekends(lwMaxLeaves);
+        if (plans.length === 0) {
+          lwList.innerHTML = `<div style="font-size:13px; color:#64748b; text-align:center; padding:16px 0;">${mr ? "कोणताही लाँग वीकेंड सापडला नाही. आधी 🏢 सुट्ट्या जोडा किंवा जास्त रजा निवडा." : "No long weekends found. Add your 🏢 Holidays first or select more leave days."}</div>`;
+          return;
+        }
+        lwList.innerHTML = plans.map((p, idx) => {
+          const isDirect = p.leavesUsed === 0;
+          const bg = isDirect ? "#ecfdf5" : "#fffbeb";
+          const border = isDirect ? "#6ee7b7" : "#fcd34d";
+          const badgeColor = isDirect ? "#047857" : "#b45309";
+          const leaveKeys = new Set(p.leaveDays.map((ld) => ld.key));
+          const leaveNames = p.leaveDays.map((ld) => `${formatShortDate(ld, mr)} (${mr ? WEEKDAYS[ld.dow].mr : WEEKDAYS[ld.dow].en})`).join(", ");
+          const breakdownHtml = p.allDays.map((day) => {
+            const isLeave = leaveKeys.has(day.key);
+            const customName = CUSTOM_HOLIDAYS[day.key] || "";
+            const govtObj = useGovtHolidays ? GOVT_HOLIDAYS_2027[day.key] : null;
+            const dateLabel = `${formatShortDate(day, mr)} (${mr ? WEEKDAYS[day.dow].mr : WEEKDAYS[day.dow].en})`;
+            let tagText, tagColor, tagBg, tagBorder;
+            if (isLeave) {
+              tagText = mr ? "तुमची रजा (Leave)" : "Your Leave";
+              tagColor = "#b45309"; tagBg = "#fef3c7"; tagBorder = "#fcd34d";
+            } else if (day.isHoliday) {
+              tagText = customName
+                ? (mr ? `ऑफिस: ${customName}` : `Office: ${customName}`)
+                : govtObj ? (mr ? `शासकीय: ${govtObj.mr}` : `Govt: ${govtObj.en}`) : (mr ? "ऑफिस सुट्टी" : "Office Holiday");
+              tagColor = "#be123c"; tagBg = "#ffe4e6"; tagBorder = "#fda4af";
+            } else {
+              tagText = mr ? "वीकेंड सुट्टी" : "Weekend";
+              tagColor = "#047857"; tagBg = "#d1fae5"; tagBorder = "#6ee7b7";
+            }
+            return `<div class="lw-day-row" data-month="${day.m}" data-day="${day.d}" data-dow="${day.dow}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; background:${tagBg}; border:1px solid ${tagBorder}; border-radius:7px; font-size:12px; cursor:pointer;"><span style="font-weight:700; color:#0A194E;">${dateLabel}</span><span style="font-weight:700; color:${tagColor}; text-align:right;">${tagText}</span></div>`;
+          }).join("");
+          return `<div class="lw-plan-card" data-lw-idx="${idx}" style="padding:10px 12px; background:${bg}; border:1px solid ${border}; border-radius:10px; cursor:pointer;"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span style="font-size:14px; font-weight:800; color:#0A194E;">${formatShortDate(p.start, mr)} – ${formatShortDate(p.end, mr)}</span><span style="font-size:12px; font-weight:800; color:${badgeColor}; background:#ffffff; padding:2px 8px; border-radius:999px; border:1px solid ${border};">${mr ? `${toMr(p.totalDays)} दिवस` : `${p.totalDays} days`}</span></div><div style="margin-top:4px; font-size:12px; font-weight:600; color:#475569;">${isDirect ? (mr ? "✅ रजा न घेता थेट लाँग वीकेंड! (तपशिलासाठी क्लिक करा)" : "✅ Direct long weekend (0 leaves)! (Tap for details)") : (mr ? `💡 फक्त ${toMr(p.leavesUsed)} रजा घ्या: ${leaveNames} (तपशिलासाठी क्लिक करा)` : `💡 Take ${p.leavesUsed} leave(s): ${leaveNames} (Tap for details)`)}</div><div class="lw-breakdown" style="display:none; flex-direction:column; gap:4px; margin-top:8px; padding-top:8px; border-top:1px dashed ${border};">${breakdownHtml}<button type="button" class="btn lw-share-card-btn" data-lw-share="${idx}" style="margin-top:6px; width:100%; background:#ffffff; border-color:${border}; color:${badgeColor}; font-size:12px;">${mr ? "🖼️ कार्ड शेअर / डाउनलोड करा" : "🖼️ Share / Download Card"}</button></div></div>`;
+        }).join("");
+
+        lwList.querySelectorAll(".lw-plan-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const box = card.querySelector(".lw-breakdown");
+            if (box) box.style.display = box.style.display === "flex" ? "none" : "flex";
+          });
+        });
+
+        lwList.querySelectorAll(".lw-share-card-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const plan = plans[Number(btn.dataset.lwShare)];
+            if (plan) shareLongWeekendCardImage(plan);
+          });
+        });
+
+        lwList.querySelectorAll(".lw-day-row").forEach((row) => {
+          row.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const m = Number(row.dataset.month), d = Number(row.dataset.day), dow = Number(row.dataset.dow);
+            lwModalBackdrop.classList.remove("open");
+            openModal(m, d, dow, true);
+          });
+        });
+      }
+
+      officeHolidaysBtn.addEventListener("click", openOfficeModal);
+      longWeekendBtn.addEventListener("click", () => { renderLongWeekends(); lwModalBackdrop.classList.add("open"); });
+      lwModalClose.addEventListener("click", () => lwModalBackdrop.classList.remove("open"));
+      lwModalBackdrop.addEventListener("click", (e) => { if (e.target === lwModalBackdrop) lwModalBackdrop.classList.remove("open"); });
+      lwLeaveBtns.querySelectorAll(".lw-leave-pill").forEach((btn) => {
+        btn.addEventListener("click", () => { lwMaxLeaves = Number(btn.dataset.leaves); renderLongWeekends(); });
+      });
+      officeModalClose.addEventListener("click", cancelOfficeModal);
+      ohCancelBtn.addEventListener("click", cancelOfficeModal);
+      ohSaveBtn.addEventListener("click", saveOfficeModal);
+      if (ohTopSaveBtn) ohTopSaveBtn.addEventListener("click", saveOfficeModal);
+      officeModalBackdrop.addEventListener("click", (e) => { if (e.target === officeModalBackdrop) cancelOfficeModal(); });
+
+      ohGovtCheckbox.addEventListener("change", () => {
+        useGovtHolidays = ohGovtCheckbox.checked;
+        renderOfficeHolidaysList();
+      });
+
+      ohAddRuleBtn.addEventListener("click", () => {
+        const nthOpt = ohRuleNth.options[ohRuleNth.selectedIndex];
+        const dowOpt = ohRuleDow.options[ohRuleDow.selectedIndex];
+        const nth = Number(nthOpt ? nthOpt.value : ohRuleNth.value);
+        const dow = Number(dowOpt ? dowOpt.value : ohRuleDow.value);
+        if (weeklyOffDays.includes(dow)) {
+          weeklyOffDays = weeklyOffDays.filter((x) => x !== dow);
+          saveWeeklyOffDays();
+          if (officeDraftSnapshot) officeDraftSnapshot.weeklyOffDays = [...weeklyOffDays];
+        }
+        if (!nthOffRules.some((r) => r.nth === nth && r.dow === dow)) {
+          nthOffRules.push({ nth, dow });
+          saveNthOffRules();
+          if (officeDraftSnapshot) officeDraftSnapshot.nthOffRules = nthOffRules.map((r) => ({ ...r }));
+          renderOfficeHolidaysList();
+          renderAllMonths();
+        }
+      });
+
+      officeHolidayForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const dateVal = ohDateInput.value;
+        if (!dateVal) return;
+        CUSTOM_HOLIDAYS[dateVal] = ohNameInput.value.trim() || (state.lang === "mr" ? "ऑफिस सुट्टी" : "Office Holiday");
+        ohDateInput.value = ""; ohNameInput.value = ""; renderOfficeHolidaysList();
+      });
+
+      const BULK_MONTH_MAP = { jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11 };
+      ohBulkBtn.addEventListener("click", () => {
+        const mr = state.lang === "mr";
+        const raw = ohBulkInput.value.trim();
+        if (!raw) { ohBulkMsg.style.color = "#D90429"; ohBulkMsg.textContent = mr ? "कृपया आधी यादी पेस्ट करा." : "Please paste a holiday list first."; return; }
+        let added = 0;
+        for (const rawLine of raw.replace(/\u00a0/g, " ").split(/\r?\n/)) {
+          const line = rawLine.replace(/[\u2013\u2014]/g, "-").trim();
+          if (!line || /^no\.?\s+holiday\s+date/i.test(line)) continue;
+          let key = null, dateToken = null;
+          for (const m of line.matchAll(/(\d{1,2})(?:st|nd|rd|th)?[-\/\s]+([A-Za-z]{3,9})(?:[-\/\s]+(2027))?/gi)) {
+            if (BULK_MONTH_MAP[m[2].toLowerCase()] !== undefined) {
+              const d = Number(m[1]);
+              if (d >= 1 && d <= 31) { key = makeKey(BULK_MONTH_MAP[m[2].toLowerCase()], d); dateToken = m[0]; break; }
+            }
+          }
+          if (!key) {
+            for (const m of line.matchAll(/([A-Za-z]{3,9})[-\/\s]+(\d{1,2})(?:st|nd|rd|th)?(?:[-\/\s]+(2027))?/gi)) {
+              if (BULK_MONTH_MAP[m[1].toLowerCase()] !== undefined) {
+                const d = Number(m[2]);
+                if (d >= 1 && d <= 31) { key = makeKey(BULK_MONTH_MAP[m[1].toLowerCase()], d); dateToken = m[0]; break; }
+              }
+            }
+          }
+          if (!key) {
+            const mIso = line.match(/(2027)[-\/](\d{1,2})[-\/](\d{1,2})/);
+            if (mIso) {
+              const mIdx = Number(mIso[2]) - 1, d = Number(mIso[3]);
+              if (mIdx >= 0 && mIdx <= 11 && d >= 1 && d <= 31) { key = makeKey(mIdx, d); dateToken = mIso[0]; }
+            }
+          }
+          if (!key) continue;
+          const name = line.replace(/^\d{1,2}\.?\s+/, "").replace(dateToken, "").replace(/\b(mon|tue|wed|thu|fri|sat|sun)(day|sday|nesday|rsday|urday)?\b/gi, "").replace(/\s+/g, " ").trim();
+          CUSTOM_HOLIDAYS[key] = name || (mr ? "ऑफिस सुट्टी" : "Office Holiday");
+          added++;
+        }
+        if (added > 0) {
+          ohBulkInput.value = ""; ohBulkMsg.style.color = "#047857";
+          ohBulkMsg.textContent = mr ? `✅ ${toMr(added)} सुट्ट्या यादीत जोडल्या! लागू करण्यासाठी 'जतन करा' दाबा.` : `✅ ${added} holiday(s) added! Tap 'Save' to apply.`;
+          renderOfficeHolidaysList();
+        } else {
+          ohBulkMsg.style.color = "#D90429"; ohBulkMsg.textContent = mr ? "कोणतीही २०२७ ची वैध तारीख सापडली नाही." : "No valid 2027 dates found in the pasted text.";
+        }
+      });
+
+      function exportHolidaysIcs() {
+        const mr = state.lang === "mr";
+        const merged = {};
+        if (useGovtHolidays) Object.entries(GOVT_HOLIDAYS_2027).forEach(([k, v]) => { merged[k] = mr ? v.mr : v.en; });
+        Object.entries(CUSTOM_HOLIDAYS).forEach(([k, v]) => { merged[k] = v || (mr ? "ऑफिस सुट्टी" : "Office Holiday"); });
+        const keys = Object.keys(merged).sort();
+        if (keys.length === 0) {
+          ohBulkMsg.style.color = "#D90429";
+          ohBulkMsg.textContent = mr ? "निर्यात करण्यासाठी आधी शासकीय किंवा ऑफिस सुट्ट्या निवडा." : "Please select Govt or Office holidays first.";
+          return;
+        }
+        const escIcs = (s) => String(s).replace(/[,;\\]/g, "\\$&");
+        const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Marathi Calendar 2027//Holidays//MR", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Holidays 2027"];
+        keys.forEach((k) => {
+          const dStart = k.replace(/-/g, "");
+          const parts = k.split("-");
+          const nextDate = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + 1));
+          const dEnd = `${nextDate.getUTCFullYear()}${pad2(nextDate.getUTCMonth() + 1)}${pad2(nextDate.getUTCDate())}`;
+          lines.push("BEGIN:VEVENT", `UID:mc2027-${dStart}@marathi-calender-2027.blogspot.com`, `DTSTAMP:${dStart}T000000Z`, `DTSTART;VALUE=DATE:${dStart}`, `DTEND;VALUE=DATE:${dEnd}`, `SUMMARY:${escIcs(merged[k])}`, "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:${escIcs(merged[k])}`, "END:VALARM", "END:VEVENT");
+        });
+        lines.push("END:VCALENDAR");
+        const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "holidays-2027.ics";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        ohBulkMsg.style.color = "#047857";
+        ohBulkMsg.textContent = mr ? `✅ ${toMr(keys.length)} सुट्ट्यांची holidays-2027.ics फाईल डाउनलोड झाली!` : `✅ Downloaded holidays-2027.ics with ${keys.length} holiday(s)!`;
+      }
+
+      if (ohExportIcsBtn) ohExportIcsBtn.addEventListener("click", exportHolidaysIcs);
+
+      if (ohImportIcsBtn && ohImportIcsInput) {
+        ohImportIcsBtn.addEventListener("click", () => { ohImportIcsInput.value = ""; ohImportIcsInput.click(); });
+        ohImportIcsInput.addEventListener("change", (e) => {
+          const mr = state.lang === "mr";
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const text = String(reader.result || "").replace(/\r?\n[ \t]/g, "");
+            const blocks = text.split(/BEGIN:VEVENT/i).slice(1);
+            let added = 0;
+            for (const block of blocks) {
+              const dtMatch = block.match(/DTSTART(?:;[^:]*)?:(\d{4})(\d{2})(\d{2})/i);
+              if (!dtMatch || dtMatch[1] !== String(YEAR)) continue;
+              const mIdx = Number(dtMatch[2]) - 1, dNum = Number(dtMatch[3]);
+              if (mIdx < 0 || mIdx > 11 || dNum < 1 || dNum > 31) continue;
+              const key = makeKey(mIdx, dNum);
+              const sumMatch = block.match(/SUMMARY(?:;[^:]*)?:([^\r\n]+)/i);
+              CUSTOM_HOLIDAYS[key] = sumMatch ? sumMatch[1].replace(/\\([,;\\])/g, "$1").trim() : (mr ? "ऑफिस सुट्टी" : "Office Holiday");
+              added++;
+            }
+            if (added > 0) {
+              ohBulkMsg.style.color = "#047857";
+              ohBulkMsg.textContent = mr ? `✅ .ics मधून ${toMr(added)} सुट्ट्या जोडल्या! लागू करण्यासाठी 'जतन करा' दाबा.` : `✅ Imported ${added} holiday(s) from .ics! Tap 'Save' to apply.`;
+              renderOfficeHolidaysList();
+            } else {
+              ohBulkMsg.style.color = "#D90429";
+              ohBulkMsg.textContent = mr ? "या .ics फाईलमध्ये २०२७ च्या कोणत्याही सुट्ट्या सापडल्या नाहीत." : "No 2027 events found in the selected .ics file.";
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      if (ohImportImgBtn && ohImportImgInput) {
+        const loadTesseract = () => new Promise((resolve, reject) => {
+          if (window.Tesseract) { resolve(window.Tesseract); return; }
+          const s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+          s.onload = () => resolve(window.Tesseract);
+          s.onerror = () => reject(new Error("OCR library failed to load"));
+          document.head.appendChild(s);
+        });
+        ohImportImgBtn.addEventListener("click", () => { ohImportImgInput.value = ""; ohImportImgInput.click(); });
+        ohImportImgInput.addEventListener("change", async (e) => {
+          const mr = state.lang === "mr";
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          ohImportImgBtn.disabled = true;
+          ohBulkMsg.style.color = "#c2410c";
+          ohBulkMsg.textContent = mr ? "⏳ इमेज वाचत आहे... कृपया ३–५ सेकंद थांबा." : "⏳ Reading image text... please wait 3–5 seconds.";
+          try {
+            const Tesseract = await loadTesseract();
+            const result = await Tesseract.recognize(file, "eng", {
+              logger: (m) => {
+                if (m.status === "recognizing text" && typeof m.progress === "number") {
+                  const pct = Math.round(m.progress * 100);
+                  ohBulkMsg.textContent = mr ? `⏳ इमेज वाचत आहे... ${toMr(pct)}%` : `⏳ Reading image text... ${pct}%`;
+                }
+              }
+            });
+            const extracted = (result && result.data && result.data.text ? result.data.text : "").trim();
+            if (!extracted) {
+              ohBulkMsg.style.color = "#D90429";
+              ohBulkMsg.textContent = mr ? "इमेजमधून कोणताही मजकूर वाचता आला नाही. स्पष्ट फोटो वापरा." : "Could not extract text from the image. Try a clearer screenshot.";
+              return;
+            }
+            ohBulkInput.value = extracted;
+            ohBulkBtn.click();
+          } catch (err) {
+            ohBulkMsg.style.color = "#D90429";
+            ohBulkMsg.textContent = mr ? "OCR लोड किंवा रन करताना त्रुटी आली. इंटरनेट तपासा." : "Failed to run OCR. Please check your internet connection.";
+          } finally {
+            ohImportImgBtn.disabled = false;
+          }
+        });
+      }
+
+      if (ohBackupJsonBtn) {
+        ohBackupJsonBtn.addEventListener("click", () => {
+          const mr = state.lang === "mr";
+          const payload = { app: "Marathi Calendar 2027", version: 1, exportedAt: new Date().toISOString(), useGovtHolidays, weeklyOffDays, nthOffRules, CUSTOM_HOLIDAYS, USER_NOTES };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "marathi-calendar-2027-backup.json";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          ohBulkMsg.style.color = "#047857";
+          ohBulkMsg.textContent = mr ? "✅ बॅकअप फाईल (marathi-calendar-2027-backup.json) डाउनलोड झाली!" : "✅ Backup file (marathi-calendar-2027-backup.json) downloaded!";
+        });
+      }
+
+      if (ohRestoreJsonBtn && ohRestoreJsonInput) {
+        ohRestoreJsonBtn.addEventListener("click", () => { ohRestoreJsonInput.value = ""; ohRestoreJsonInput.click(); });
+        ohRestoreJsonInput.addEventListener("change", (e) => {
+          const mr = state.lang === "mr";
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result || "{}"));
+              if (typeof data.useGovtHolidays === "boolean") useGovtHolidays = data.useGovtHolidays;
+              if (Array.isArray(data.weeklyOffDays)) weeklyOffDays = data.weeklyOffDays;
+              if (Array.isArray(data.nthOffRules)) nthOffRules = data.nthOffRules;
+              if (data.CUSTOM_HOLIDAYS && typeof data.CUSTOM_HOLIDAYS === "object") CUSTOM_HOLIDAYS = data.CUSTOM_HOLIDAYS;
+              if (data.USER_NOTES && typeof data.USER_NOTES === "object") USER_NOTES = data.USER_NOTES;
+              saveGovtToggle(); saveWeeklyOffDays(); saveNthOffRules(); saveCustomHolidays(); saveUserNotes();
+              officeDraftSnapshot = null;
+              renderOfficeHolidaysList();
+              renderAllMonths();
+              ohBulkMsg.style.color = "#047857";
+              ohBulkMsg.textContent = mr ? "✅ बॅकअप यशस्वीरित्या रिस्टोअर झाला!" : "✅ Backup restored successfully!";
+            } catch (err) {
+              ohBulkMsg.style.color = "#D90429";
+              ohBulkMsg.textContent = mr ? "अवैध JSON बॅकअप फाईल." : "Invalid JSON backup file.";
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      if (darkModeBtn) {
+        darkModeBtn.addEventListener("click", () => {
+          isDarkMode = !isDarkMode;
+          try { localStorage.setItem(DARK_MODE_KEY, String(isDarkMode)); } catch (e) {}
+          applyDarkMode();
+        });
+      }
+
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (installAppBtn && isStandalone) {
+        installAppBtn.style.display = "none";
+      }
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+      function openInstallModal() {
+        if (!installModalBackdrop || !installModalBody) return;
+        const mr = state.lang === "mr";
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        installModalTitle.textContent = mr ? "📲 होम स्क्रीनवर जोडा" : "📲 Add to Home Screen";
+        let html = `<p style="font-size:13.5px; line-height:1.5; margin-bottom:12px;">${
+          mr
+            ? "हे कॅलेंडर तुमच्या फोनच्या होम स्क्रीनवर अ‍ॅपप्रमाणे जोडा — फुल-स्क्रीनमध्ये जलद उघडेल!"
+            : "Add Marathi Calendar 2027 to your home screen so it opens full-screen like a native app!"
+        }</p>`;
+        if (deferredInstallPrompt) {
+          html += `<button type="button" id="pwaTriggerInstallBtn" class="btn btn-primary" style="width:100%; background:#059669; border-color:#059669; margin-bottom:12px;">${
+            mr ? "📲 आत्ताच इंस्टॉल करा" : "📲 Install Now"
+          }</button>`;
+        }
+        if (isIOS) {
+          html += `<div style="padding:10px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; font-size:13px; color:#1e3a8a; line-height:1.55;">
+            <div style="font-weight:800; margin-bottom:4px;">${mr ? "iPhone / iPad (Safari):" : "iPhone / iPad (Safari):"}</div>
+            <div>1. ${mr ? "खालच्या <strong>Share (⬆️)</strong> आयकॉनवर टॅप करा." : "Tap the <strong>Share (⬆️)</strong> icon at the bottom."}</div>
+            <div>2. ${mr ? "<strong>'Add to Home Screen'</strong> निवडा." : "Scroll and tap <strong>'Add to Home Screen'</strong>."}</div>
+            <div>3. ${mr ? "उजवीकडे वरच्या <strong>'Add'</strong> वर टॅप करा." : "Tap <strong>'Add'</strong> in the top-right corner."}</div>
+          </div>`;
+        } else {
+          html += `<div style="padding:10px 12px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; font-size:13px; color:#065f46; line-height:1.55;">
+            <div style="font-weight:800; margin-bottom:4px;">${mr ? "Android (Chrome / Browser):" : "Android (Chrome / Browser):"}</div>
+            <div>1. ${mr ? "उजवीकडे वरच्या <strong>⋮ (तीन ठिपके)</strong> मेनूवर टॅप करा." : "Tap the <strong>⋮ (3 dots)</strong> menu in the top-right."}</div>
+            <div>2. ${mr ? "<strong>'Add to Home screen'</strong> किंवा <strong>'Install app'</strong> निवडा." : "Tap <strong>'Add to Home screen'</strong> or <strong>'Install app'</strong>."}</div>
+            <div>3. ${mr ? "खात्री करण्यासाठी <strong>'Add' / 'Install'</strong> वर टॅप करा." : "Tap <strong>'Add' / 'Install'</strong> to confirm."}</div>
+          </div>`;
+        }
+        installModalBody.innerHTML = html;
+        const trig = document.getElementById("pwaTriggerInstallBtn");
+        if (trig && deferredInstallPrompt) {
+          trig.addEventListener("click", async () => {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            installModalBackdrop.classList.remove("open");
+          });
+        }
+        installModalBackdrop.classList.add("open");
+      }
+      if (installAppBtn) installAppBtn.addEventListener("click", openInstallModal);
+      if (installModalClose) installModalClose.addEventListener("click", () => installModalBackdrop.classList.remove("open"));
+      if (installModalBackdrop) installModalBackdrop.addEventListener("click", (e) => { if (e.target === installModalBackdrop) installModalBackdrop.classList.remove("open"); });
+
+      function buildSearchItems() {
+        const items = [];
+        for (let m = 0; m < 12; m++) {
+          const daysCount = new Date(YEAR, m + 1, 0).getDate();
+          for (let d = 1; d <= daysCount; d++) {
+            const key = makeKey(m, d);
+            const dow = new Date(YEAR, m, d).getDay();
+            (EVENTS[key] || []).forEach((ev) => {
+              items.push({ key, m, d, dow, cat: ev.type, mr: ev.mr, en: ev.en });
+            });
+            if (useGovtHolidays && GOVT_HOLIDAYS_2027[key]) {
+              const g = GOVT_HOLIDAYS_2027[key];
+              items.push({ key, m, d, dow, cat: "holiday", mr: g.mr, en: g.en });
+            }
+            if (CUSTOM_HOLIDAYS[key]) {
+              items.push({ key, m, d, dow, cat: "holiday", mr: CUSTOM_HOLIDAYS[key], en: CUSTOM_HOLIDAYS[key] });
+            }
+            getNotesForDate(key).forEach((note) => {
+              items.push({ key, m, d, dow, cat: "note", mr: note, en: note });
+            });
+            const tithi = getTithi(m, d);
+            const lunarMonth = getMarathiMonthForDate(key);
+            if (tithi.isPurnima) {
+              items.push({ key, m, d, dow, cat: "purnima", mr: `🌕 ${lunarMonth.mr} पौर्णिमा`, en: `🌕 ${lunarMonth.en} Purnima` });
+            }
+            if (tithi.isAmavasya) {
+              items.push({ key, m, d, dow, cat: "amavasya", mr: `🌑 ${lunarMonth.mr} अमावस्या`, en: `🌑 ${lunarMonth.en} Amavasya` });
+            }
+          }
+        }
+        return items;
+      }
+
+      function renderSearchModal() {
+        if (!searchResults || !searchChips) return;
+        const mr = state.lang === "mr";
+        searchModalTitle.textContent = mr ? "🔍 शोध (सण, एकादशी, सुट्ट्या)" : "🔍 Quick Search 2027";
+        searchInput.placeholder = mr ? "उदा. एकादशी, संकष्ट, दिवाळी..." : "e.g. Ekadashi, Diwali, Holiday...";
+
+        const cats = [
+          { id: "ekadashi", mr: "एकादशी", en: "Ekadashi" },
+          { id: "sankashti", mr: "संकष्ट चतुर्थी", en: "Sankashti" },
+          { id: "purnima", mr: "🌕 पौर्णिमा", en: "🌕 Purnima" },
+          { id: "amavasya", mr: "🌑 अमावस्या", en: "🌑 Amavasya" },
+          { id: "festival", mr: "सण / उत्सव", en: "Festivals" },
+          { id: "holiday", mr: "सुट्ट्या", en: "Holidays" },
+          { id: "note", mr: "नोंदी", en: "Notes" },
+          { id: "all", mr: "सर्व", en: "All" }
+        ];
+        searchChips.innerHTML = cats.map((c) => {
+          const active = activeSearchCat === c.id;
+          return `<button type="button" data-scat="${c.id}" style="padding:5px 10px; border-radius:999px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; border:1px solid ${active ? "#4f46e5" : "#cbd5e1"}; background:${active ? "#4f46e5" : "#f8fafc"}; color:${active ? "#ffffff" : "#0A194E"};">${mr ? c.mr : c.en}</button>`;
+        }).join("");
+        searchChips.querySelectorAll("button[data-scat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeSearchCat = btn.dataset.scat;
+            renderSearchModal();
+          });
+        });
+
+        const q = (searchInput.value || "").trim().toLowerCase();
+        const refKey = TODAY_KEY || `${YEAR}-01-01`;
+        const allItems = buildSearchItems().filter((it) => {
+          const matchCat = q ? true : (activeSearchCat === "all" || it.cat === activeSearchCat);
+          const matchQ = !q || `${it.mr} ${it.en}`.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        if (allItems.length === 0) {
+          searchResults.innerHTML = `<div style="text-align:center; font-size:13px; color:#64748b; padding:16px 0;">${mr ? "कोणतीही माहिती सापडली नाही." : "No matching dates found."}</div>`;
+          return;
+        }
+
+        let upcomingCount = 0;
+        const upcomingKeys = new Set();
+        allItems.forEach((it) => {
+          if (it.key >= refKey && upcomingCount < 2 && !upcomingKeys.has(it.key)) {
+            upcomingKeys.add(it.key);
+            upcomingCount++;
+          }
+        });
+
+        searchResults.innerHTML = allItems.map((it) => {
+          const isUpcoming = upcomingKeys.has(it.key);
+          const dateLabel = mr
+            ? `${toMr(it.d)} ${MONTHS[it.m].shortMr} (${WEEKDAYS[it.dow].mr})`
+            : `${it.d} ${MONTHS[it.m].shortEn} (${WEEKDAYS[it.dow].en})`;
+          const bg = isUpcoming ? "#fff1f2" : "#f8fafc";
+          const border = isUpcoming ? "#f43f5e" : "#e2e8f0";
+          const dateColor = isUpcoming ? "#D90429" : "#0A194E";
+          const badge = isUpcoming
+            ? `<span style="font-size:10px; font-weight:800; color:#ffffff; background:#D90429; padding:1px 6px; border-radius:999px; margin-left:6px;">${mr ? "आगामी" : "Next"}</span>`
+            : "";
+          return `<div class="sr-row" data-m="${it.m}" data-d="${it.d}" data-dow="${it.dow}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:${bg}; border:1.5px solid ${border}; border-radius:9px; cursor:pointer; font-size:13px;">
+            <span style="font-weight:800; color:${dateColor}; flex-shrink:0;">${dateLabel}${badge}</span>
+            <span style="font-weight:700; color:${isUpcoming ? "#9f1239" : "#334155"}; text-align:right;">${mr ? it.mr : it.en}</span>
+          </div>`;
+        }).join("");
+
+        searchResults.querySelectorAll(".sr-row").forEach((row) => {
+          row.addEventListener("click", () => {
+            const m = Number(row.dataset.m), d = Number(row.dataset.d), dow = Number(row.dataset.dow);
+            searchModalBackdrop.classList.remove("open");
+            scrollToMonth(m);
+            openModal(m, d, dow, false, true);
+          });
+        });
+      }
+
+      if (searchBtn) {
+        searchBtn.addEventListener("click", () => {
+          searchInput.value = "";
+          activeSearchCat = "ekadashi";
+          renderSearchModal();
+          searchModalBackdrop.classList.add("open");
+        });
+      }
+      if (searchModalClose) searchModalClose.addEventListener("click", () => searchModalBackdrop.classList.remove("open"));
+      if (searchModalBackdrop) searchModalBackdrop.addEventListener("click", (e) => { if (e.target === searchModalBackdrop) searchModalBackdrop.classList.remove("open"); });
+      if (searchInput) searchInput.addEventListener("input", renderSearchModal);
+
+      langBtn.addEventListener("click", () => { state.lang = state.lang === "mr" ? "en" : "mr"; renderAllMonths(); });
+      printBtn.addEventListener("click", () => { try { window.print(); } catch (err) { console.warn(err); } });
+      modalClose.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { closeModal(); cancelOfficeModal(); lwModalBackdrop.classList.remove("open"); if (searchModalBackdrop) searchModalBackdrop.classList.remove("open"); if (installModalBackdrop) installModalBackdrop.classList.remove("open"); }
+      });
+
+      applyDarkMode();
+      renderAllMonths();
+      if (NOW.getFullYear() === YEAR) {
+        requestAnimationFrame(() => scrollToMonth(INITIAL_MONTH));
+      }
+    })();
+  </script>
+</body>
+</html>
